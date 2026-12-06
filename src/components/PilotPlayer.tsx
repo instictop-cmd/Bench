@@ -11,8 +11,12 @@ import {
 } from "react";
 import { LegalLinks } from "./LegalLinks";
 import { ShareButton } from "./ShareButton";
+import { HintLadder } from "./HintLadder";
+import { LessonModeBar } from "./LessonModeBar";
+import { PipStatus } from "./Motion";
 import { completeQuest } from "@/lib/progress";
 import { useProgress } from "@/lib/useProgress";
+import { useLessonMode } from "@/lib/lesson-mode";
 import {
   shellRuntime,
   type ShellResult,
@@ -115,6 +119,8 @@ function checkMatches(
 
 export function PilotPlayer({ lesson }: { lesson: PilotLesson }) {
   const progress = useProgress();
+  const mode = useLessonMode();
+  const fieldMode = mode === "field";
   const [shellState, setShellState] = useState<ShellState>(() =>
     shellRuntime.init(lesson.setup),
   );
@@ -135,6 +141,8 @@ export function PilotPlayer({ lesson }: { lesson: PilotLesson }) {
 
   const next = nextPilotLesson(lesson.id);
   const alreadyDone = progress.completed.includes(lesson.id);
+  const hasError = entries.some((line) => line.kind === "err");
+  const pipState = done ? "success" : hasError ? "warning" : "listening";
   const doneCount = PILOT_LESSONS.filter((item) =>
     progress.completed.includes(item.id),
   ).length;
@@ -309,7 +317,14 @@ export function PilotPlayer({ lesson }: { lesson: PilotLesson }) {
               cockpit · operate
             </span>
           </div>
-          <span className="termfont text-[15px] text-dim">{progress.xp} xp</span>
+          <div className="flex items-center gap-2">
+            <PipStatus
+              compact
+              state={pipState}
+              label={done ? "lesson logged" : hasError ? "command failed" : "at the prompt"}
+            />
+            <span className="termfont text-[15px] text-dim">{progress.xp} xp</span>
+          </div>
         </header>
 
         <main className="grid flex-1 gap-4 py-4 lg:grid-cols-[0.95fr_1.05fr] lg:gap-6 lg:py-6">
@@ -342,6 +357,8 @@ export function PilotPlayer({ lesson }: { lesson: PilotLesson }) {
                   {lesson.task}
                 </p>
               </div>
+
+              <LessonModeBar rank="pilot" />
 
               <div className="hairline" />
 
@@ -430,6 +447,8 @@ export function PilotPlayer({ lesson }: { lesson: PilotLesson }) {
                   ) : null}
                 </div>
               ) : null}
+
+              {fieldMode ? null : <HintLadder lessonId={lesson.id} />}
 
               <div className="mt-auto flex flex-col gap-3">
                 <div className="hairline" />
@@ -548,7 +567,7 @@ export function PilotPlayer({ lesson }: { lesson: PilotLesson }) {
               {done ? (
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between border-2 border-edge2 bg-accent/10 px-3 py-2.5">
-                    <span className="termfont text-[16px] text-accent">
+                    <span className="stamp termfont text-[16px] text-accent">
                       {awarded
                         ? "lesson complete · new xp"
                         : "already completed · no extra xp"}

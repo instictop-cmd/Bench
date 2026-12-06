@@ -1,13 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { Celebration, PipStatus } from "./Motion";
+import { ProgressBackup } from "./ProgressBackup";
 import { LegalLinks } from "./LegalLinks";
 import { ShareButton } from "./ShareButton";
 import { Signup } from "./Signup";
 import { useProgress } from "@/lib/useProgress";
 import {
   allCourseItems,
+  allAppliedItems,
   allStudioItems,
+  appliedComplete,
+  appliedForRank,
+  appliedUnlocked,
   completedArtifacts,
   courseDone,
   courseForRank,
@@ -20,10 +27,13 @@ import {
   studioUnlocked,
   unlockReason,
 } from "@/game/course";
+import { getNextAction } from "@/lib/next-action";
 import { RANKS } from "@/game/types";
 
 export function Campus() {
   const progress = useProgress();
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const nextAction = getNextAction(progress.completed);
   const artifacts = completedArtifacts(progress.completed);
   const totals = courseTotals();
   const completedItems = allCourseItems().filter((item) =>
@@ -34,6 +44,9 @@ export function Campus() {
     return boss ? progress.completed.includes(boss.id) : false;
   }).length;
   const studiosDone = allStudioItems().filter((item) =>
+    progress.completed.includes(item.id),
+  ).length;
+  const appliedDone = allAppliedItems().filter((item) =>
     progress.completed.includes(item.id),
   ).length;
   const allDone = courseDone(progress.completed);
@@ -59,9 +72,16 @@ export function Campus() {
             </Link>
             <span className="termfont text-[15px] text-dim">the campus</span>
           </div>
-          <span className="termfont text-[15px] text-dim">
-            {progress.xp} xp
-          </span>
+          <div className="flex items-center gap-2">
+            <PipStatus
+              compact
+              state={allDone ? "celebrating" : "success"}
+              label={allDone ? "course complete" : "campus online"}
+            />
+            <span className="termfont text-[15px] text-dim">
+              {progress.xp} xp
+            </span>
+          </div>
         </header>
 
         <main className="flex-1 py-8">
@@ -81,8 +101,23 @@ export function Campus() {
             />
           </div>
 
+          <div className="sticky bottom-3 z-20 mt-4 flex flex-col gap-2 border-2 border-accent bg-[#06110c]/95 px-3 py-3 shadow-[0_0_24px_rgba(125,255,179,0.12)] sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p className="pxfont text-[8px] tracking-[0.16em] text-accent">
+                UP NEXT
+              </p>
+              <p className="termfont mt-1 text-[17px] leading-tight text-ink">
+                {nextAction.title}
+              </p>
+            </div>
+            <Link href={nextAction.href} className="pixel-btn shrink-0">
+              {nextAction.label} →
+            </Link>
+          </div>
+
           {allDone ? (
-            <div className="mt-4 border-2 border-accent bg-accent/10 px-4 py-3">
+            <div className="relative mt-4 overflow-hidden border-2 border-accent bg-accent/10 px-4 py-3">
+              <Celebration show={allDone} />
               <p className="pxfont text-[9px] tracking-[0.16em] text-accent">
                 COURSE COMPLETE
               </p>
@@ -146,6 +181,9 @@ export function Campus() {
               const unlocked = rankUnlocked(rank.id, progress.completed);
               const complete = rankComplete(rank.id, progress.completed);
               const reason = unlockReason(rank.id);
+              const applied = appliedForRank(rank.id);
+              const appliedDone = appliedComplete(rank.id, progress.completed);
+              const appliedIsUnlocked = appliedUnlocked(rank.id, progress.completed);
 
               return (
                 <section
@@ -175,6 +213,20 @@ export function Campus() {
                         <span className="border-2 border-edge px-2 py-1 termfont text-[15px] text-amber">
                           {rank.verb}
                         </span>
+                        {complete ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpanded((prev) => ({
+                                ...prev,
+                                [rank.id]: !prev[rank.id],
+                              }))
+                            }
+                            className="termfont text-[13px] text-dim underline decoration-edge2 underline-offset-4 hover:text-ink"
+                          >
+                            {expanded[rank.id] ? "hide" : "review"}
+                          </button>
+                        ) : null}
                       </div>
                     </div>
 
@@ -186,6 +238,7 @@ export function Campus() {
 
                     <div className="hairline" />
 
+                    {!complete || expanded[rank.id] ? (
                     <ol className="flex flex-col gap-2">
                       {items.map((item) => {
                         const itemDone = progress.completed.includes(item.id);
@@ -237,6 +290,7 @@ export function Campus() {
                         );
                       })}
                     </ol>
+                    ) : null}
 
                     {boss ? (
                       <div
@@ -278,6 +332,48 @@ export function Campus() {
                               {unlocked
                                 ? `${items.length - done} lessons left`
                                 : "locked"}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    ) : null}
+
+                    {applied ? (
+                      <div
+                        className={`border-2 px-3 py-2 ${
+                          appliedDone
+                            ? "border-accent bg-accent/10"
+                            : appliedIsUnlocked
+                              ? "border-edge2 bg-black/20"
+                              : "border-edge/60 bg-black/10 opacity-70"
+                        }`}
+                      >
+                        {appliedDone ? (
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="termfont text-[15px] text-accent">
+                              field kit · {applied.title}
+                            </span>
+                            <span className="pxfont text-[8px] text-accent">✓</span>
+                          </div>
+                        ) : appliedIsUnlocked ? (
+                          <Link
+                            href={applied.href}
+                            className="flex items-center justify-between gap-3"
+                          >
+                            <span className="termfont text-[15px] text-ink">
+                              apply it · {applied.title}
+                            </span>
+                            <span className="termfont text-[14px] text-amber">
+                              +{applied.xp} xp →
+                            </span>
+                          </Link>
+                        ) : (
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="termfont text-[15px] text-dim">
+                              apply it · {applied.title}
+                            </span>
+                            <span className="termfont text-[13px] text-edge2">
+                              finish the boss to unlock
                             </span>
                           </div>
                         )}
@@ -402,7 +498,20 @@ export function Campus() {
 
           <section className="mt-8">
             <p className="kicker">notebook</p>
-            <h2 className="pxfont mt-3 text-[13px] text-ink">What you keep</h2>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="pxfont text-[13px] text-ink">What you keep</h2>
+              <div className="flex flex-wrap gap-3">
+                <Link href="/notebook" className="termfont text-[14px] text-amber underline decoration-amber/40 underline-offset-4 hover:text-ink">
+                  open notebook →
+                </Link>
+                <Link href="/drill" className="termfont text-[14px] text-dim underline decoration-edge2 underline-offset-4 hover:text-ink">
+                  daily drill
+                </Link>
+                <Link href="/portfolio" className="termfont text-[14px] text-dim underline decoration-edge2 underline-offset-4 hover:text-ink">
+                  portfolio
+                </Link>
+              </div>
+            </div>
             {artifacts.length === 0 ? (
               <p className="termfont mt-2 text-[17px] text-dim">
                 Empty. Every lesson adds one reusable tool.
@@ -427,6 +536,20 @@ export function Campus() {
           </section>
 
           <section className="mt-8">
+            <p className="kicker">your data</p>
+            <h2 className="pxfont mt-3 text-[13px] text-ink">
+              Keep your progress
+            </h2>
+            <p className="termfont mt-2 max-w-2xl text-[17px] text-dim">
+              XP and artifacts live in this browser only. Download a backup
+              before switching devices or clearing site data.
+            </p>
+            <div className="mt-3 max-w-xl">
+              <ProgressBackup />
+            </div>
+          </section>
+
+          <section className="mt-8">
             <p className="kicker">stay in the loop</p>
             <h2 className="pxfont mt-3 text-[13px] text-ink">
               One new lesson a week
@@ -445,7 +568,7 @@ export function Campus() {
             <span className="termfont text-[14px] text-edge2">
               {completedItems} of {totals.lessons} lessons complete ·{" "}
               {bossesDone} of {totals.bosses} bosses · {studiosDone} of{" "}
-              {totals.studios} studios
+              {totals.studios} studios · {appliedDone} of {totals.applied} field kits
             </span>
             <Link
               href="/"

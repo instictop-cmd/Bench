@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { LegalLinks } from "./LegalLinks";
 import { ShareButton } from "./ShareButton";
+import { Celebration, PipStatus } from "./Motion";
 import { useProgress } from "@/lib/useProgress";
 import {
   allCourseItems,
+  allAppliedItems,
   allStudioItems,
   completedArtifacts,
   courseDone,
@@ -24,6 +26,10 @@ export function CourseComplete() {
   const studiosDone = allStudioItems().filter((item) =>
     progress.completed.includes(item.id),
   ).length;
+  const appliedDone = allAppliedItems().filter((item) =>
+    progress.completed.includes(item.id),
+  ).length;
+  const coreArtifacts = artifacts.length - appliedDone;
 
   if (!done) {
     return (
@@ -85,11 +91,17 @@ export function CourseComplete() {
               course complete
             </span>
           </div>
-          <span className="termfont text-[15px] text-dim">{progress.xp} xp</span>
+          <div className="flex items-center gap-2">
+            <PipStatus compact state="warning" label="course still open" />
+            <div className="flex items-center gap-2">
+            <PipStatus compact state="celebrating" label="course complete" />
+            <span className="termfont text-[15px] text-dim">{progress.xp} xp</span>
+          </div>
+          </div>
         </header>
 
         <main className="flex-1 py-8">
-          <p className="kicker">the rooftop · after hours</p>
+          <p className="kicker">the launchpad · after hours</p>
           <h1 className="pxfont mt-4 text-[22px] leading-[1.5] text-ink sm:text-[30px]">
             YOU SHIPPED.
           </h1>
@@ -99,7 +111,8 @@ export function CourseComplete() {
             it, and ship it without panicking.
           </p>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="relative mt-6 grid gap-3 overflow-hidden sm:grid-cols-2 lg:grid-cols-5">
+            <Celebration show />
             <div className="border-2 border-edge2 bg-accent/10 px-3 py-3">
               <p className="termfont text-[13px] uppercase tracking-[0.12em] text-dim">
                 experience
@@ -126,10 +139,18 @@ export function CourseComplete() {
             </div>
             <div className="border-2 border-edge bg-black/20 px-3 py-3">
               <p className="termfont text-[13px] uppercase tracking-[0.12em] text-dim">
+                field kits
+              </p>
+              <p className="termfont mt-1 text-[24px] text-ink">
+                {appliedDone} / {totals.applied}
+              </p>
+            </div>
+            <div className="border-2 border-edge bg-black/20 px-3 py-3">
+              <p className="termfont text-[13px] uppercase tracking-[0.12em] text-dim">
                 artifacts
               </p>
               <p className="termfont mt-1 text-[24px] text-ink">
-                {artifacts.length} /{" "}
+                {coreArtifacts} /{" "}
                 {totals.lessons + totals.bosses + totals.studios}
               </p>
             </div>
@@ -141,6 +162,12 @@ export function CourseComplete() {
             </Link>
             <Link href="/play" className="pixel-btn pixel-btn--ghost">
               Replay the prologue
+            </Link>
+            <Link href="/portfolio" className="pixel-btn pixel-btn--ghost">
+              Open portfolio
+            </Link>
+            <Link href="/notebook" className="pixel-btn pixel-btn--ghost">
+              Open notebook
             </Link>
             <ShareButton
               label="Share the lab"
@@ -199,7 +226,8 @@ export function CourseComplete() {
         <footer className="flex flex-col gap-2 border-t-2 border-edge/60 pt-3">
           <div className="flex items-center justify-between gap-4">
             <span className="termfont text-[14px] text-edge2">
-              all {totals.lessons + totals.bosses + totals.studios} artifacts logged
+              all {totals.lessons + totals.bosses + totals.studios} core artifacts logged ·{" "}
+              {appliedDone} / {totals.applied} field kits
             </span>
             <Link
               href="/"

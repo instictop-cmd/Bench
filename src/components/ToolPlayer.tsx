@@ -5,8 +5,12 @@ import { track } from "@vercel/analytics";
 import { useEffect, useState } from "react";
 import { LegalLinks } from "./LegalLinks";
 import { ShareButton } from "./ShareButton";
+import { HintLadder } from "./HintLadder";
+import { LessonModeBar } from "./LessonModeBar";
+import { PipStatus } from "./Motion";
 import { completeQuest } from "@/lib/progress";
 import { useProgress } from "@/lib/useProgress";
+import { useLessonMode } from "@/lib/lesson-mode";
 import { toolRuntime, type ToolResult } from "@/lib/tool-runtime";
 import {
   TOOL_LESSONS,
@@ -21,9 +25,11 @@ import {
 
 export function ToolPlayer({ lesson }: { lesson: ToolLesson }) {
   const progress = useProgress();
+  const mode = useLessonMode();
+  const fieldMode = mode === "field";
   const [tool, setTool] = useState<ToolId | null>(null);
   const [args, setArgs] = useState<Record<string, string>>(
-    lesson.defaultArgs ?? {},
+    fieldMode ? {} : lesson.defaultArgs ?? {},
   );
   const [scope, setScope] = useState<ScopeId | "">("");
   const [result, setResult] = useState<ToolResult | null>(null);
@@ -40,6 +46,7 @@ export function ToolPlayer({ lesson }: { lesson: ToolLesson }) {
   ).length;
   const next = nextToolLesson(lesson.id);
   const alreadyDone = progress.completed.includes(lesson.id);
+  const pipState = done ? "success" : busy ? "working" : error || hint ? "warning" : "listening";
 
   const selectedOption = lesson.question?.options.find(
     (option) => option.id === questionId,
@@ -72,7 +79,7 @@ export function ToolPlayer({ lesson }: { lesson: ToolLesson }) {
   function pickTool(nextTool: ToolId) {
     if (done || busy) return;
     setTool(nextTool);
-    setArgs(lesson.defaultArgs ?? {});
+    setArgs(fieldMode ? {} : lesson.defaultArgs ?? {});
     setResult(null);
     setError("");
     setHint("");
@@ -156,7 +163,7 @@ export function ToolPlayer({ lesson }: { lesson: ToolLesson }) {
 
   function reset() {
     setTool(null);
-    setArgs(lesson.defaultArgs ?? {});
+    setArgs(fieldMode ? {} : lesson.defaultArgs ?? {});
     setScope("");
     setResult(null);
     setQuestionId("");
@@ -181,9 +188,16 @@ export function ToolPlayer({ lesson }: { lesson: ToolLesson }) {
               server room · tool
             </span>
           </div>
-          <span className="termfont text-[15px] text-dim">
-            {progress.xp} xp
-          </span>
+          <div className="flex items-center gap-2">
+            <PipStatus
+              compact
+              state={pipState}
+              label={done ? "call logged" : busy ? "calling" : error || hint ? "check the fields" : "ready"}
+            />
+            <span className="termfont text-[15px] text-dim">
+              {progress.xp} xp
+            </span>
+          </div>
         </header>
 
         <main className="grid flex-1 gap-4 py-4 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6 lg:py-6">
@@ -228,6 +242,8 @@ export function ToolPlayer({ lesson }: { lesson: ToolLesson }) {
                 </div>
               ) : null}
 
+              <LessonModeBar rank="integrator" />
+
               <div className="hairline" />
 
               <div>
@@ -270,7 +286,7 @@ export function ToolPlayer({ lesson }: { lesson: ToolLesson }) {
                         >
                           {field.label.toLowerCase()}
                           {field.required ? " *" : " (optional)"}
-                          {field.hint ? (
+                          {!fieldMode && field.hint ? (
                             <span className="text-edge2"> · {field.hint}</span>
                           ) : null}
                         </label>
@@ -331,6 +347,8 @@ export function ToolPlayer({ lesson }: { lesson: ToolLesson }) {
                   {error}
                 </p>
               ) : null}
+
+              {fieldMode ? null : <HintLadder lessonId={lesson.id} />}
               {hint ? (
                 <p className="termfont text-[16px] leading-snug text-amber">
                   {hint}
@@ -481,7 +499,7 @@ export function ToolPlayer({ lesson }: { lesson: ToolLesson }) {
               {done ? (
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between border-2 border-edge2 bg-accent/10 px-3 py-2.5">
-                    <span className="termfont text-[16px] text-accent">
+                    <span className="stamp termfont text-[16px] text-accent">
                       {awarded
                         ? "call logged · new xp"
                         : "already completed"}

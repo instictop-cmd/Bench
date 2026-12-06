@@ -5,8 +5,12 @@ import { track } from "@vercel/analytics";
 import { useEffect, useRef, useState } from "react";
 import { LegalLinks } from "./LegalLinks";
 import { ShareButton } from "./ShareButton";
+import { HintLadder } from "./HintLadder";
+import { LessonModeBar } from "./LessonModeBar";
+import { PipStatus } from "./Motion";
 import { completeQuest } from "@/lib/progress";
 import { useProgress } from "@/lib/useProgress";
+import { useLessonMode } from "@/lib/lesson-mode";
 import { httpRuntime, type HttpResponse } from "@/lib/http-runtime";
 import {
   REQUEST_LESSONS,
@@ -113,6 +117,8 @@ function statusHint(status: number): string {
 }
 
 export function RequestPlayer({ lesson }: { lesson: RequestLesson }) {
+  const mode = useLessonMode();
+  const fieldMode = mode === "field";
   const progress = useProgress();
   const endpoint = apiEndpointById(lesson.endpointId);
   const [method, setMethod] = useState<HttpMethod>(lesson.expectation.method);
@@ -138,6 +144,7 @@ export function RequestPlayer({ lesson }: { lesson: RequestLesson }) {
   ).length;
   const next = nextRequestLesson(lesson.id);
   const alreadyDone = progress.completed.includes(lesson.id);
+  const pipState = done ? "success" : retryAfter > 0 ? "warning" : busy ? "working" : error || hint ? "warning" : "listening";
 
   const selectedOption = lesson.question?.options.find(
     (option) => option.id === questionId,
@@ -359,9 +366,16 @@ export function RequestPlayer({ lesson }: { lesson: RequestLesson }) {
               exchange · request
             </span>
           </div>
-          <span className="termfont text-[15px] text-dim">
-            {progress.xp} xp
-          </span>
+          <div className="flex items-center gap-2">
+            <PipStatus
+              compact
+              state={pipState}
+              label={done ? "request logged" : retryAfter > 0 ? "honor retry-after" : busy ? "sending" : error || hint ? "check the log" : "ready"}
+            />
+            <span className="termfont text-[15px] text-dim">
+              {progress.xp} xp
+            </span>
+          </div>
         </header>
 
         <main className="grid flex-1 gap-4 py-4 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6 lg:py-6">
@@ -394,6 +408,8 @@ export function RequestPlayer({ lesson }: { lesson: RequestLesson }) {
                   {lesson.task}
                 </p>
               </div>
+
+              <LessonModeBar rank="caller" />
 
               {endpoint ? (
                 <div className="border-2 border-edge bg-black/20 px-3 py-2.5">
@@ -430,7 +446,7 @@ export function RequestPlayer({ lesson }: { lesson: RequestLesson }) {
                           </span>
                           {" · example "}
                           {field.example}
-                          {field.hint ? ` · ${field.hint}` : ""}
+                          {!fieldMode && field.hint ? ` · ${field.hint}` : ""}
                         </p>
                       ))}
                     </div>
@@ -451,7 +467,7 @@ export function RequestPlayer({ lesson }: { lesson: RequestLesson }) {
                           </span>
                           {" · example "}
                           {field.example}
-                          {field.hint ? ` · ${field.hint}` : ""}
+                          {!fieldMode && field.hint ? ` · ${field.hint}` : ""}
                         </p>
                       ))}
                     </div>
@@ -510,7 +526,7 @@ export function RequestPlayer({ lesson }: { lesson: RequestLesson }) {
                         >
                           {field.name}
                           {field.required ? " *" : " (optional)"}
-                          {field.hint ? (
+                          {!fieldMode && field.hint ? (
                             <span className="text-edge2"> · {field.hint}</span>
                           ) : null}
                         </label>
@@ -546,7 +562,7 @@ export function RequestPlayer({ lesson }: { lesson: RequestLesson }) {
                         >
                           {field.name}
                           {field.required ? " *" : " (optional)"}
-                          {field.hint ? (
+                          {!fieldMode && field.hint ? (
                             <span className="text-edge2"> · {field.hint}</span>
                           ) : null}
                         </label>
@@ -624,6 +640,8 @@ export function RequestPlayer({ lesson }: { lesson: RequestLesson }) {
                   {hint}
                 </p>
               ) : null}
+
+              {fieldMode ? null : <HintLadder lessonId={lesson.id} />}
 
               <button
                 type="button"
@@ -817,7 +835,7 @@ export function RequestPlayer({ lesson }: { lesson: RequestLesson }) {
               {done ? (
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between border-2 border-edge2 bg-accent/10 px-3 py-2.5">
-                    <span className="termfont text-[16px] text-accent">
+                    <span className="stamp termfont text-[16px] text-accent">
                       {awarded
                         ? "request logged · new xp"
                         : "already completed"}

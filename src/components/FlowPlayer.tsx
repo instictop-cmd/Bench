@@ -5,8 +5,12 @@ import { track } from "@vercel/analytics";
 import { useEffect, useState } from "react";
 import { LegalLinks } from "./LegalLinks";
 import { ShareButton } from "./ShareButton";
+import { HintLadder } from "./HintLadder";
+import { LessonModeBar } from "./LessonModeBar";
+import { PipStatus } from "./Motion";
 import { completeQuest } from "@/lib/progress";
 import { useProgress } from "@/lib/useProgress";
+import { useLessonMode } from "@/lib/lesson-mode";
 import { flowRuntime } from "@/lib/flow-runtime";
 import {
   FLOW_LESSONS,
@@ -20,6 +24,8 @@ import {
 
 export function FlowPlayer({ lesson }: { lesson: FlowLesson }) {
   const progress = useProgress();
+  const mode = useLessonMode();
+  const fieldMode = mode === "field";
   const [built, setBuilt] = useState<FlowStep[]>([]);
   const [input, setInput] = useState(lesson.inputDefault);
   const [variables, setVariables] = useState<Record<string, string>>(
@@ -50,6 +56,7 @@ export function FlowPlayer({ lesson }: { lesson: FlowLesson }) {
   ).length;
   const next = nextFlowLesson(lesson.id);
   const alreadyDone = progress.completed.includes(lesson.id);
+  const pipState = done ? "success" : busy ? "working" : error ? "warning" : "listening";
 
   useEffect(() => {
     track("flow_start", { lesson: lesson.id });
@@ -143,7 +150,14 @@ export function FlowPlayer({ lesson }: { lesson: FlowLesson }) {
               workshop · flow
             </span>
           </div>
-          <span className="termfont text-[15px] text-dim">{progress.xp} xp</span>
+          <div className="flex items-center gap-2">
+            <PipStatus
+              compact
+              state={pipState}
+              label={done ? "flow logged" : busy ? "running" : error ? "check the log" : "ready"}
+            />
+            <span className="termfont text-[15px] text-dim">{progress.xp} xp</span>
+          </div>
         </header>
 
         <main className="grid flex-1 gap-4 py-4 lg:grid-cols-[0.95fr_1.05fr] lg:gap-6 lg:py-6">
@@ -177,6 +191,8 @@ export function FlowPlayer({ lesson }: { lesson: FlowLesson }) {
                   </p>
                 ) : null}
               </div>
+
+              <LessonModeBar rank="tinkerer" />
 
               <div className="hairline" />
 
@@ -225,7 +241,7 @@ export function FlowPlayer({ lesson }: { lesson: FlowLesson }) {
                     >
                       <span className="block">{operation.label}</span>
                       <span className="block text-[14px] text-edge2">
-                        {operation.hint}
+                        {fieldMode ? null : operation.hint}
                       </span>
                     </button>
                   ))}
@@ -314,6 +330,8 @@ export function FlowPlayer({ lesson }: { lesson: FlowLesson }) {
                 </p>
               ) : null}
 
+              {fieldMode ? null : <HintLadder lessonId={lesson.id} />}
+
               <button
                 type="button"
                 className="pixel-btn w-full"
@@ -391,7 +409,7 @@ export function FlowPlayer({ lesson }: { lesson: FlowLesson }) {
                   {trace.steps.map((step, index) => (
                     <div
                       key={step.id}
-                      className="border-2 border-edge bg-black/15 px-3 py-2.5"
+                      className="log-reveal border-2 border-edge bg-black/15 px-3 py-2.5"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="pxfont text-[8px] text-accent">
@@ -429,7 +447,7 @@ export function FlowPlayer({ lesson }: { lesson: FlowLesson }) {
               {done ? (
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between border-2 border-edge2 bg-accent/10 px-3 py-2.5">
-                    <span className="termfont text-[16px] text-accent">
+                    <span className="stamp termfont text-[16px] text-accent">
                       {awarded ? "flow complete · new xp" : "already completed"}
                     </span>
                     <span className="pxfont text-[9px] text-ink">

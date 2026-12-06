@@ -5,8 +5,12 @@ import { track } from "@vercel/analytics";
 import { useEffect, useRef, useState } from "react";
 import { LegalLinks } from "./LegalLinks";
 import { ShareButton } from "./ShareButton";
+import { HintLadder } from "./HintLadder";
+import { LessonModeBar } from "./LessonModeBar";
+import { PipStatus } from "./Motion";
 import { completeQuest } from "@/lib/progress";
 import { useProgress } from "@/lib/useProgress";
+import { useLessonMode } from "@/lib/lesson-mode";
 import { evalRuntime } from "@/lib/eval-runtime";
 import {
   EVAL_LESSONS,
@@ -18,6 +22,8 @@ import {
 
 export function EvalPlayer({ lesson }: { lesson: EvalLesson }) {
   const progress = useProgress();
+  const mode = useLessonMode();
+  const fieldMode = mode === "field";
   const [candidateId, setCandidateId] = useState("");
   const [report, setReport] = useState<EvalReport | null>(null);
   const [answerId, setAnswerId] = useState("");
@@ -41,6 +47,7 @@ export function EvalPlayer({ lesson }: { lesson: EvalLesson }) {
   ).length;
   const next = nextEvalLesson(lesson.id);
   const alreadyDone = progress.completed.includes(lesson.id);
+  const pipState = done ? "success" : busy ? "working" : error ? "warning" : "listening";
   const passRate = report?.total
     ? Math.round((report.passed / report.total) * 100)
     : 0;
@@ -107,7 +114,14 @@ export function EvalPlayer({ lesson }: { lesson: EvalLesson }) {
               observatory · eval
             </span>
           </div>
-          <span className="termfont text-[15px] text-dim">{progress.xp} xp</span>
+          <div className="flex items-center gap-2">
+            <PipStatus
+              compact
+              state={pipState}
+              label={done ? "suite logged" : busy ? "running suite" : error ? "check the harness" : "ready"}
+            />
+            <span className="termfont text-[15px] text-dim">{progress.xp} xp</span>
+          </div>
         </header>
 
         <main className="grid flex-1 gap-4 py-4 lg:grid-cols-[0.95fr_1.05fr] lg:gap-6 lg:py-6">
@@ -131,6 +145,8 @@ export function EvalPlayer({ lesson }: { lesson: EvalLesson }) {
                   </p>
                 ) : null}
               </div>
+
+              <LessonModeBar rank="engineer" />
 
               <div className="hairline" />
 
@@ -184,7 +200,7 @@ export function EvalPlayer({ lesson }: { lesson: EvalLesson }) {
                     >
                       <span className="block">{candidate.name}</span>
                       <span className="block text-[14px] text-edge2">
-                        {candidate.note}
+                        {fieldMode ? null : candidate.note}
                       </span>
                     </button>
                   ))}
@@ -196,6 +212,8 @@ export function EvalPlayer({ lesson }: { lesson: EvalLesson }) {
                   {error}
                 </p>
               ) : null}
+
+              {fieldMode ? null : <HintLadder lessonId={lesson.id} />}
 
               <button
                 type="button"
@@ -378,7 +396,7 @@ export function EvalPlayer({ lesson }: { lesson: EvalLesson }) {
               {done ? (
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between border-2 border-edge2 bg-accent/10 px-3 py-2.5">
-                    <span className="termfont text-[16px] text-accent">
+                    <span className="stamp termfont text-[16px] text-accent">
                       {awarded ? "eval complete · new xp" : "already completed"}
                     </span>
                     <span className="pxfont text-[9px] text-ink">

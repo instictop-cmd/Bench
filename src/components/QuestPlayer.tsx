@@ -4,9 +4,13 @@ import Link from "next/link";
 import { track } from "@vercel/analytics";
 import { useEffect, useRef, useState } from "react";
 import { Terminal, type TLine } from "./Terminal";
+import { HintLadder } from "./HintLadder";
+import { LessonModeBar } from "./LessonModeBar";
+import { PipStatus } from "./Motion";
 import { LegalLinks } from "./LegalLinks";
 import { completeQuest } from "@/lib/progress";
 import { useProgress } from "@/lib/useProgress";
+import { useLessonMode } from "@/lib/lesson-mode";
 import {
   AiClientError,
   countWords,
@@ -19,6 +23,8 @@ import { bossForRank } from "@/game/bosses";
 import { RANKS, type Quest, type QuestChoice } from "@/game/types";
 
 export function QuestPlayer({ quest }: { quest: Quest }) {
+  const mode = useLessonMode();
+  const fieldMode = mode === "field";
   const startLines = (): TLine[] => [
     { kind: "sys", text: "bench v0.1 — online" },
     { kind: "sys", text: `${quest.scene} terminal · ${quest.id}` },
@@ -34,6 +40,7 @@ export function QuestPlayer({ quest }: { quest: Quest }) {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [awarded, setAwarded] = useState(false);
+  const pipState = done ? "success" : busy ? "working" : "listening";
 
   const alive = useRef(true);
   const busyRef = useRef(false);
@@ -227,7 +234,14 @@ export function QuestPlayer({ quest }: { quest: Quest }) {
               {rank?.name.toLowerCase()} · {quest.scene}
             </span>
           </div>
-          <span className="termfont text-[15px] text-dim">{progress.xp} xp</span>
+          <div className="flex items-center gap-2">
+            <PipStatus
+              compact
+              state={pipState}
+              label={done ? "quest logged" : busy ? "thinking" : "ready"}
+            />
+            <span className="termfont text-[15px] text-dim">{progress.xp} xp</span>
+          </div>
         </header>
 
         <main className="grid flex-1 gap-4 py-4 lg:grid-cols-[0.9fr_1.1fr] lg:gap-6 lg:py-6">
@@ -263,6 +277,10 @@ export function QuestPlayer({ quest }: { quest: Quest }) {
                   </p>
                 </div>
               ) : null}
+
+              <LessonModeBar rank={quest.rank} />
+
+              {fieldMode ? null : <HintLadder lessonId={quest.id} />}
 
               <div className="hairline" />
 

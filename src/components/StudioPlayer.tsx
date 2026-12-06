@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { LegalLinks } from "./LegalLinks";
 import { ShareButton } from "./ShareButton";
 import { completeQuest } from "@/lib/progress";
+import { saveStudioSummary } from "@/lib/studio-progress";
+import { PipStatus } from "./Motion";
 import { useProgress } from "@/lib/useProgress";
 import { shellRuntime, type ShellState } from "@/lib/shell-runtime";
 import type { PilotSetup } from "@/game/pilot";
@@ -395,6 +397,7 @@ export function StudioPlayer({ studio }: { studio: Studio }) {
   const mission = studio.missions[step];
   const missionDone = completed[step];
   const alreadyDone = progress.completed.includes(studio.id);
+  const pipState = done ? "success" : wireError ? "warning" : busy ? "working" : "listening";
   const isLastMission = step === studio.missions.length - 1;
   const totalMissions = studio.missions.length;
 
@@ -929,6 +932,31 @@ export function StudioPlayer({ studio }: { studio: Studio }) {
     }
 
     setAwarded(fresh);
+
+    const runbook = [
+      ...studio.missions.map(
+        (item, index) =>
+          `${String(index + 1).padStart(2, "0")} · ${item.title}`,
+      ),
+      ...terminalSteps.map((step) => `$ ${step.command} · ${step.label}`),
+    ];
+
+    saveStudioSummary({
+      studioId: studio.id,
+      track: studio.track,
+      title: studio.title,
+      artifactId: studio.artifact.id,
+      artifactName: studio.artifact.name,
+      artifactNote: studio.artifact.note,
+      brief: briefChoice?.label ?? "not set",
+      tools: wireSummary(wireMission),
+      checks,
+      bounds: boundsChoice?.label ?? "not set",
+      runbook,
+      filedAt: new Date().toISOString(),
+      xp: studio.xp,
+    });
+
     addLog({
       tag: "PORTFOLIO",
       title: fresh ? "portfolio filed · new xp" : "portfolio filed · replay",
@@ -967,9 +995,16 @@ export function StudioPlayer({ studio }: { studio: Studio }) {
               launchpad · studio
             </span>
           </div>
-          <span className="termfont text-[15px] text-dim">
-            {progress.xp} xp
-          </span>
+          <div className="flex items-center gap-2">
+            <PipStatus
+              compact
+              state={pipState}
+              label={done ? "portfolio filed" : wireError ? "wire needs a retry" : busy ? "connecting" : "studio live"}
+            />
+            <span className="termfont text-[15px] text-dim">
+              {progress.xp} xp
+            </span>
+          </div>
         </header>
 
         <main className="grid flex-1 gap-4 py-4 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6 lg:py-6">

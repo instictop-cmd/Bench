@@ -18,7 +18,8 @@ export type CourseKind =
   | "connect"
   | "request"
   | "operate"
-  | "studio";
+  | "studio"
+  | "applied";
 
 export type RankTrack = "core" | "shared" | "operator" | "builder";
 

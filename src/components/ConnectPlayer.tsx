@@ -5,8 +5,12 @@ import { track } from "@vercel/analytics";
 import { useEffect, useRef, useState } from "react";
 import { LegalLinks } from "./LegalLinks";
 import { ShareButton } from "./ShareButton";
+import { HintLadder } from "./HintLadder";
+import { LessonModeBar } from "./LessonModeBar";
+import { PipStatus } from "./Motion";
 import { completeQuest } from "@/lib/progress";
 import { useProgress } from "@/lib/useProgress";
+import { useLessonMode } from "@/lib/lesson-mode";
 import { mcpRuntime, type McpResult } from "@/lib/mcp-runtime";
 import {
   CONNECT_LESSONS,
@@ -135,6 +139,8 @@ function mismatchHint(action: LastAction, lesson: ConnectLesson): string {
 }
 
 export function ConnectPlayer({ lesson }: { lesson: ConnectLesson }) {
+  const mode = useLessonMode();
+  const fieldMode = mode === "field";
   const progress = useProgress();
   const [serverId, setServerId] = useState("");
   const [connected, setConnected] = useState<McpServer | null>(null);
@@ -158,6 +164,7 @@ export function ConnectPlayer({ lesson }: { lesson: ConnectLesson }) {
   );
   const next = nextConnectLesson(lesson.id);
   const alreadyDone = progress.completed.includes(lesson.id);
+  const pipState = done ? "success" : busy ? "working" : error || hint ? "warning" : connected ? "listening" : "dormant";
   const completedCount = CONNECT_LESSONS.filter((item) =>
     progress.completed.includes(item.id),
   ).length;
@@ -543,9 +550,16 @@ export function ConnectPlayer({ lesson }: { lesson: ConnectLesson }) {
               switchboard · connect
             </span>
           </div>
-          <span className="termfont text-[15px] text-dim">
-            {progress.xp} xp
-          </span>
+          <div className="flex items-center gap-2">
+            <PipStatus
+              compact
+              state={pipState}
+              label={done ? "session logged" : busy ? "on the wire" : error || hint ? "check the trace" : connected ? "connected" : "pick a server"}
+            />
+            <span className="termfont text-[15px] text-dim">
+              {progress.xp} xp
+            </span>
+          </div>
         </header>
 
         <main className="grid flex-1 gap-4 py-4 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6 lg:py-6">
@@ -579,6 +593,8 @@ export function ConnectPlayer({ lesson }: { lesson: ConnectLesson }) {
                 </p>
               </div>
 
+              <LessonModeBar rank="connector" />
+
               <div className="hairline" />
 
               <div>
@@ -601,9 +617,11 @@ export function ConnectPlayer({ lesson }: { lesson: ConnectLesson }) {
                       }}
                     >
                       <span className="block">{server.name}</span>
-                      <span className="block text-[14px] text-edge2">
-                        {server.description}
-                      </span>
+                      {fieldMode ? null : (
+                        <span className="block text-[14px] text-edge2">
+                          {server.description}
+                        </span>
+                      )}
                       <span className="mt-1 block text-[12px] text-edge2">
                         {server.capabilities.join(" · ")} ·{" "}
                         {server.protocolVersion}
@@ -939,9 +957,11 @@ export function ConnectPlayer({ lesson }: { lesson: ConnectLesson }) {
                         }}
                       >
                         <span className="block">{item.label}</span>
-                        <span className="block text-[14px] text-edge2">
-                          {item.hint}
-                        </span>
+                        {fieldMode ? null : (
+                          <span className="block text-[14px] text-edge2">
+                            {item.hint}
+                          </span>
+                        )}
                       </button>
                     ))}
                   </div>
@@ -987,6 +1007,8 @@ export function ConnectPlayer({ lesson }: { lesson: ConnectLesson }) {
                   {hint}
                 </p>
               ) : null}
+
+              {fieldMode ? null : <HintLadder lessonId={lesson.id} />}
 
               {selection ? (
                 <button
@@ -1160,7 +1182,7 @@ export function ConnectPlayer({ lesson }: { lesson: ConnectLesson }) {
               {done ? (
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between border-2 border-edge2 bg-accent/10 px-3 py-2.5">
-                    <span className="termfont text-[16px] text-accent">
+                    <span className="stamp termfont text-[16px] text-accent">
                       {awarded ? "session logged · new xp" : "already completed"}
                     </span>
                     <span className="pxfont text-[9px] text-ink">

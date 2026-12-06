@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { APPLIED_TASKS } from "@/game/applied";
 import { BOSSES } from "@/game/bosses";
 import { CONNECT_LESSONS } from "@/game/connect";
 import { DEPLOY_LESSONS } from "@/game/deploy";
@@ -27,6 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...PILOT_LESSONS.map((lesson) => `/pilot/${lesson.id}`),
   ];
 
+  const applied = APPLIED_TASKS.map((task) => `/apply/${task.id}`);
   const bosses = BOSSES.map((boss) => `/boss/${boss.id}`);
   const studios = STUDIOS.map((studio) => studio.href);
 
@@ -35,9 +37,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/play", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/campus", priority: 0.9, changeFrequency: "weekly" as const },
     { path: "/complete", priority: 0.5, changeFrequency: "monthly" as const },
+    { path: "/notebook", priority: 0.5, changeFrequency: "weekly" as const },
+    { path: "/drill", priority: 0.5, changeFrequency: "weekly" as const },
+    { path: "/portfolio", priority: 0.5, changeFrequency: "monthly" as const },
     ...lessons.map((path) => ({
       path,
       priority: 0.7,
+      changeFrequency: "monthly" as const,
+    })),
+    ...applied.map((path) => ({
+      path,
+      priority: 0.6,
       changeFrequency: "monthly" as const,
     })),
     ...studios.map((path) => ({

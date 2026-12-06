@@ -89,6 +89,44 @@ export function completeQuest(
   return true;
 }
 
+export function isValidProgress(value: unknown): value is Progress {
+  if (!value || typeof value !== "object") return false;
+
+  const candidate = value as Partial<Progress>;
+  const validIds = (ids: unknown): ids is string[] =>
+    Array.isArray(ids) &&
+    ids.length <= 1000 &&
+    ids.every(
+      (id) => typeof id === "string" && id.trim().length > 0 && id.length <= 120,
+    );
+
+  return (
+    typeof candidate.xp === "number" &&
+    Number.isFinite(candidate.xp) &&
+    candidate.xp >= 0 &&
+    candidate.xp <= 1_000_000 &&
+    validIds(candidate.completed) &&
+    validIds(candidate.artifacts)
+  );
+}
+
+/**
+ * Replace the local progress after validating it. Returns false without
+ * touching storage when the payload is malformed.
+ */
+export function replaceProgress(progress: Progress): boolean {
+  if (typeof window === "undefined") return false;
+  if (!isValidProgress(progress)) return false;
+
+  writeProgress({
+    xp: Math.trunc(progress.xp),
+    completed: [...new Set(progress.completed)],
+    artifacts: [...new Set(progress.artifacts)],
+  });
+
+  return true;
+}
+
 export function readXp(): number {
   return readProgress().xp;
 }

@@ -3,26 +3,59 @@
 import Link from "next/link";
 import { track } from "@vercel/analytics";
 import { useEffect, useRef, useState } from "react";
+import { HintLadder } from "./HintLadder";
+import { PipStatus } from "./Motion";
 import { LegalLinks } from "./LegalLinks";
 import { ShareButton } from "./ShareButton";
 import { completeQuest } from "@/lib/progress";
 import { useProgress } from "@/lib/useProgress";
-import type { Boss, BossClaim, BossOption } from "@/game/bosses";
+import type {
+  Boss,
+  BossClaim,
+  BossEvidence,
+  BossOption,
+} from "@/game/bosses";
 import { nextRankEntry } from "@/game/course";
 import { RANKS } from "@/game/types";
 
+function EvidencePanel({ evidence }: { evidence: BossEvidence }) {
+  return (
+    <div className="border-2 border-edge bg-black/20 px-3 py-2.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <span className="pxfont text-[8px] tracking-[0.14em] text-accent">
+          EVIDENCE · {evidence.kind.toUpperCase()}
+        </span>
+        <span className="termfont text-[13px] text-edge2">
+          {evidence.title}
+        </span>
+      </div>
+      <p className="termfont mt-2 whitespace-pre-wrap break-words text-[15px] leading-snug text-ink">
+        {evidence.body}
+      </p>
+    </div>
+  );
+}
+
 export function BossPlayer({ boss }: { boss: Boss }) {
   const [roundIndex, setRoundIndex] = useState(0);
+  const [stepIndex, setStepIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
+  const [stepFailed, setStepFailed] = useState(false);
   const [done, setDone] = useState(false);
   const [awarded, setAwarded] = useState(false);
   const progress = useProgress();
   const rank = RANKS.find((item) => item.id === boss.rank);
   const exit = nextRankEntry(boss.rank);
   const round = boss.rounds[roundIndex];
+  const steps = round.steps;
+  const step = steps?.[stepIndex];
+  const activePrompt = step?.prompt ?? round.prompt;
+  const activeEvidence = step?.evidence ?? round.evidence;
+  const activeOptions = step?.options ?? round.options;
   const alive = useRef(true);
+  const scoreRef = useRef(0);
 
   useEffect(() => {
     alive.current = true;
@@ -33,17 +66,33 @@ export function BossPlayer({ boss }: { boss: Boss }) {
   }, [boss.id]);
 
   const passed = done && score >= boss.pass;
+  const pipState = done ? (passed ? "celebrating" : "warning") : "listening";
+
+  function addPoint() {
+    scoreRef.current += 1;
+    setScore(scoreRef.current);
+  }
 
   function pick(id: string, correct: boolean) {
     if (revealed) return;
     setPicked(id);
     setRevealed(true);
-    if (correct) setScore((value) => value + 1);
+
+    if (steps) {
+      if (!correct) {
+        setStepFailed(true);
+        return;
+      }
+      if (stepIndex + 1 >= steps.length && !stepFailed) addPoint();
+      return;
+    }
+
+    if (correct) addPoint();
   }
 
   function next() {
     if (roundIndex + 1 >= boss.rounds.length) {
-      const finalScore = score;
+      const finalScore = scoreRef.current;
       const didPass = finalScore >= boss.pass;
       setDone(true);
       if (didPass) {
@@ -56,13 +105,29 @@ export function BossPlayer({ boss }: { boss: Boss }) {
       return;
     }
     setRoundIndex((value) => value + 1);
+    setStepIndex(0);
+    setStepFailed(false);
     setPicked(null);
     setRevealed(false);
   }
 
+  function nextStep() {
+    if (!steps) return;
+    if (stepIndex + 1 < steps.length) {
+      setStepIndex((value) => value + 1);
+      setPicked(null);
+      setRevealed(false);
+      return;
+    }
+    next();
+  }
+
   function retry() {
+    scoreRef.current = 0;
     setRoundIndex(0);
+    setStepIndex(0);
     setScore(0);
+    setStepFailed(false);
     setPicked(null);
     setRevealed(false);
     setDone(false);
@@ -70,7 +135,7 @@ export function BossPlayer({ boss }: { boss: Boss }) {
   }
 
   const selectedClaim = round.claims?.find((claim) => claim.id === picked);
-  const selectedOption = round.options?.find((option) => option.id === picked);
+  const selectedOption = activeOptions?.find((option) => option.id === picked);
   const pickedCorrect = selectedClaim?.fake ?? selectedOption?.correct ?? false;
 
   return (
@@ -88,7 +153,14 @@ export function BossPlayer({ boss }: { boss: Boss }) {
               boss trial · {rank?.name.toLowerCase()}
             </span>
           </div>
-          <span className="termfont text-[15px] text-dim">{progress.xp} xp</span>
+          <div className="flex items-center gap-2">
+            <PipStatus
+              compact
+              state={pipState}
+              label={done ? (passed ? "trial passed" : "trial failed") : "trial live"}
+            />
+            <span className="termfont text-[15px] text-dim">{progress.xp} xp</span>
+          </div>
         </header>
 
         <main className="grid flex-1 gap-4 py-4 lg:grid-cols-[0.88fr_1.12fr] lg:gap-6 lg:py-6">
@@ -119,9 +191,16 @@ export function BossPlayer({ boss }: { boss: Boss }) {
               </div>
 
               <div className="border-2 border-edge2 bg-black/25 px-3 py-3">
-                <p className="pxfont text-[8px] tracking-[0.14em] text-accent">
-                  {round.title}
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="pxfont text-[8px] tracking-[0.14em] text-accent">
+                    {round.title}
+                  </p>
+                  {steps ? (
+                    <span className="termfont text-[13px] text-edge2">
+                      step {stepIndex + 1} / {steps.length}
+                    </span>
+                  ) : null}
+                </div>
                 <p className="termfont mt-2 text-[18px] leading-[1.35] text-ink">
                   {round.prompt}
                 </p>
@@ -138,6 +217,8 @@ export function BossPlayer({ boss }: { boss: Boss }) {
                   pass mark: {boss.pass} / {boss.rounds.length}
                 </p>
               </div>
+
+              <HintLadder lessonId={boss.id} />
             </div>
           </section>
 
@@ -153,7 +234,44 @@ export function BossPlayer({ boss }: { boss: Boss }) {
             </div>
 
             <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
-              {!done && round.claims ? (
+              {!done && steps ? (
+                <div className="flex items-center gap-2">
+                  <span className="termfont text-[13px] uppercase tracking-[0.12em] text-dim">
+                    step {stepIndex + 1} / {steps.length}
+                  </span>
+                  <span className="flex flex-1 gap-1">
+                    {steps.map((item, index) => (
+                      <span
+                        key={item.id}
+                        className={`h-1.5 flex-1 ${
+                          index < stepIndex
+                            ? "bg-accent"
+                            : index === stepIndex
+                              ? "bg-amber"
+                              : "bg-edge"
+                        }`}
+                      />
+                    ))}
+                  </span>
+                </div>
+              ) : null}
+
+              {step ? (
+                <div className="border-2 border-edge2 bg-black/25 px-3 py-3">
+                  <p className="pxfont text-[8px] tracking-[0.14em] text-accent">
+                    STEP {stepIndex + 1}
+                  </p>
+                  <p className="termfont mt-2 text-[18px] leading-[1.35] text-ink">
+                    {activePrompt}
+                  </p>
+                </div>
+              ) : null}
+
+              {activeEvidence ? (
+                <EvidencePanel evidence={activeEvidence} />
+              ) : null}
+
+              {!done && !steps && round.claims ? (
                 <>
                   <p className="termfont text-[17px] text-dim">
                     Tap the claim with no traceable source.
@@ -181,12 +299,14 @@ export function BossPlayer({ boss }: { boss: Boss }) {
                 </>
               ) : null}
 
-              {!done && round.options ? (
+              {!done && activeOptions ? (
                 <>
                   <p className="termfont text-[17px] text-dim">
-                    Which question adds what is missing?
+                    {step
+                      ? "Choose the next action."
+                      : "Choose the move the evidence supports."}
                   </p>
-                  {round.options.map((option: BossOption) => {
+                  {activeOptions.map((option: BossOption) => {
                     const isPicked = picked === option.id;
                     const state = revealed
                       ? option.correct
@@ -218,23 +338,41 @@ export function BossPlayer({ boss }: { boss: Boss }) {
                   }`}
                 >
                   <p className="pxfont text-[8px] tracking-[0.14em] text-accent">
-                    {pickedCorrect ? "CAUGHT" : "ESCAPED"}
+                    {step
+                      ? pickedCorrect
+                        ? "STEP CAUGHT"
+                        : "STEP MISSED"
+                      : pickedCorrect
+                        ? "CAUGHT"
+                        : "ESCAPED"}
                   </p>
                   <p className="termfont mt-2 text-[17px] leading-[1.35] text-ink">
                     {selectedClaim?.note ??
                       selectedOption?.feedback ??
-                      "Read the card again."}
+                      "Read the evidence again."}
                   </p>
+                  {step && stepFailed ? (
+                    <p className="termfont mt-2 text-[15px] leading-snug text-amber">
+                      One step was missed, so this round cannot pass. Finish it
+                      to move on.
+                    </p>
+                  ) : null}
                 </div>
               ) : null}
             </div>
 
             <div className="border-t-2 border-edge/70 px-4 py-3 sm:px-5">
               {revealed && !done ? (
-                <button type="button" className="pixel-btn w-full" onClick={next}>
-                  {roundIndex + 1 >= boss.rounds.length
-                    ? "Finish the trial"
-                    : "Next round"}
+                <button
+                  type="button"
+                  className="pixel-btn w-full"
+                  onClick={steps ? nextStep : next}
+                >
+                  {steps && stepIndex + 1 < steps.length
+                    ? "Next step"
+                    : roundIndex + 1 >= boss.rounds.length
+                      ? "Finish the trial"
+                      : "Next round"}
                 </button>
               ) : null}
 

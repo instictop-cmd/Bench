@@ -1,3 +1,4 @@
+import { APPLIED_TASKS } from "./applied";
 import { BOSSES, bossForRank } from "./bosses";
 import { CONNECT_LESSONS } from "./connect";
 import { DEPLOY_LESSONS } from "./deploy";
@@ -34,7 +35,8 @@ const hrefFor = (kind: CourseKind, id: string) => {
   if (kind === "deploy") return `/deploy/${id}`;
   if (kind === "connect") return `/connect/${id}`;
   if (kind === "request") return `/request/${id}`;
-  return `/pilot/${id}`;
+  if (kind === "operate") return `/pilot/${id}`;
+  return `/apply/${id}`;
 };
 
 function questItems(rank: RankId): CourseItem[] {
@@ -127,6 +129,17 @@ const COURSE: Record<RankId, CourseItem[]> = {
   })),
 };
 
+const APPLIED_ITEMS: CourseItem[] = APPLIED_TASKS.map((task, index) => ({
+  id: task.id,
+  rank: task.rank,
+  kind: "applied" as const,
+  order: index + 1,
+  title: task.title,
+  xp: task.xp,
+  href: `/apply/${task.id}`,
+  artifact: task.artifact,
+}));
+
 const STUDIO_ITEMS: StudioItem[] = STUDIOS.map((studio) => ({
   id: studio.id,
   kind: "studio" as const,
@@ -149,6 +162,23 @@ export function allCourseItems(): CourseItem[] {
 
 export function allStudioItems(): StudioItem[] {
   return STUDIO_ITEMS;
+}
+
+export function allAppliedItems(): CourseItem[] {
+  return APPLIED_ITEMS;
+}
+
+export function appliedForRank(rank: RankId): CourseItem | undefined {
+  return APPLIED_ITEMS.find((item) => item.rank === rank);
+}
+
+export function appliedUnlocked(rank: RankId, completed: string[]): boolean {
+  return rankComplete(rank, completed);
+}
+
+export function appliedComplete(rank: RankId, completed: string[]): boolean {
+  const item = appliedForRank(rank);
+  return item ? completed.includes(item.id) : false;
 }
 
 export function studioForTrackItem(track: StudioTrack): StudioItem | undefined {
@@ -214,11 +244,20 @@ export function completedArtifacts(completed: string[]) {
     completed.includes(item.id),
   ).map((item) => item.artifact);
 
+  const appliedArtifacts = APPLIED_ITEMS.filter((item) =>
+    completed.includes(item.id),
+  ).map((item) => item.artifact);
+
   const bossArtifacts = BOSSES.filter((boss) =>
     completed.includes(boss.id),
   ).map((boss) => boss.artifact);
 
-  return [...itemArtifacts, ...studioArtifacts, ...bossArtifacts];
+  return [
+    ...itemArtifacts,
+    ...studioArtifacts,
+    ...appliedArtifacts,
+    ...bossArtifacts,
+  ];
 }
 
 export function courseDone(completed: string[]): boolean {
@@ -234,6 +273,7 @@ export function courseTotals() {
     lessons: items.length,
     bosses: BOSSES.length,
     studios: STUDIOS.length,
+    applied: APPLIED_TASKS.length,
   };
 }
 

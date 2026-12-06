@@ -5,8 +5,12 @@ import { track } from "@vercel/analytics";
 import { useEffect, useRef, useState } from "react";
 import { LegalLinks } from "./LegalLinks";
 import { ShareButton } from "./ShareButton";
+import { HintLadder } from "./HintLadder";
+import { LessonModeBar } from "./LessonModeBar";
+import { PipStatus } from "./Motion";
 import { completeQuest } from "@/lib/progress";
 import { useProgress } from "@/lib/useProgress";
+import { useLessonMode } from "@/lib/lesson-mode";
 import { deployRuntime, type DeployResult } from "@/lib/deploy-runtime";
 import {
   DEPLOY_LESSONS,
@@ -35,6 +39,8 @@ const METRIC_TONE: Record<"good" | "warn" | "bad", string> = {
 
 export function DeployPlayer({ lesson }: { lesson: DeployLesson }) {
   const progress = useProgress();
+  const mode = useLessonMode();
+  const fieldMode = mode === "field";
   const [result, setResult] = useState<DeployResult | null>(null);
   const [choiceId, setChoiceId] = useState("");
   const [busy, setBusy] = useState(false);
@@ -45,6 +51,7 @@ export function DeployPlayer({ lesson }: { lesson: DeployLesson }) {
 
   const next = nextDeployLesson(lesson.id);
   const alreadyDone = progress.completed.includes(lesson.id);
+  const pipState = done ? "success" : busy ? "working" : error || (result && !result.state.healthy) ? "warning" : "listening";
   const chosen = lesson.question?.options.find(
     (option) => option.id === choiceId,
   );
@@ -112,7 +119,14 @@ export function DeployPlayer({ lesson }: { lesson: DeployLesson }) {
               rooftop · deploy
             </span>
           </div>
-          <span className="termfont text-[15px] text-dim">{progress.xp} xp</span>
+          <div className="flex items-center gap-2">
+            <PipStatus
+              compact
+              state={pipState}
+              label={done ? "deploy logged" : busy ? "acting" : error || (result && !result.state.healthy) ? "degraded" : "healthy"}
+            />
+            <span className="termfont text-[15px] text-dim">{progress.xp} xp</span>
+          </div>
         </header>
 
         <main className="grid flex-1 gap-4 py-4 lg:grid-cols-[0.95fr_1.05fr] lg:gap-6 lg:py-6">
@@ -135,6 +149,8 @@ export function DeployPlayer({ lesson }: { lesson: DeployLesson }) {
                   </p>
                 ) : null}
               </div>
+
+              <LessonModeBar rank="architect" />
 
               <div className="hairline" />
 
@@ -215,7 +231,7 @@ export function DeployPlayer({ lesson }: { lesson: DeployLesson }) {
                     >
                       <span className="block">{action.label}</span>
                       <span className="block text-[14px] text-edge2">
-                        {action.hint}
+                        {fieldMode ? null : action.hint}
                       </span>
                     </button>
                   ))}
@@ -268,6 +284,8 @@ export function DeployPlayer({ lesson }: { lesson: DeployLesson }) {
                   {error}
                 </p>
               ) : null}
+
+              {fieldMode ? null : <HintLadder lessonId={lesson.id} />}
 
               <div className="mt-auto flex flex-col gap-3">
                 <div className="hairline" />
@@ -380,7 +398,7 @@ export function DeployPlayer({ lesson }: { lesson: DeployLesson }) {
               {done ? (
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between border-2 border-edge2 bg-accent/10 px-3 py-2.5">
-                    <span className="termfont text-[16px] text-accent">
+                    <span className="stamp termfont text-[16px] text-accent">
                       {awarded ? "deploy complete · new xp" : "already completed"}
                     </span>
                     <span className="pxfont text-[9px] text-ink">
