@@ -206,3 +206,7 @@ Confirm the page source contains `viewport-fit=cover` and the deployed CSS inclu
 ### Stale install metadata after changing `start_url`
 
 Installed copies can keep the old start URL until the browser refreshes the app metadata. Close and relaunch first. If it persists, uninstall the icon and reinstall from a fresh profile. Clearing site data can remove local progress. Verify with the raw manifest and a fresh install, not just the installed copy. Keep `id` at `/`; changing it creates a new app identity instead of refreshing the existing one.
+
+## Lighthouse note
+
+Lighthouse 13.7 does not ship a PWA/installability category. Use Chrome DevTools → Application → Manifest for the browser's installability errors, and `node scripts/check-pwa.mjs` for the manifest, icon dimensions, content types and installable-route checks. Lighthouse accessibility, performance, SEO and best-practices audits can still be run separately.

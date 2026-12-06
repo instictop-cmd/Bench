@@ -52,7 +52,7 @@ It's built for people who don't write code: BBA, MBA, BCom, design, and anyone w
 - **Local progress with backup** — progress, studio summaries, drill state and settings export to a versioned JSON backup and restore with confirmation
 - **Share and signup** — a native share card and an optional email list
 - **Real AI behind the AI steps** — Agnes 3.0 Flash, streamed from a server route for `ai` commands and the model steps of a flow. Tool calls, evals, deploys, MCP lessons and the simulated shell are deterministic. Prompt scope, moderation, signed sessions, rate limits and authored fallbacks
-- **Installable web app** — manifest, standalone display, pixel app icons and a Chrome/Edge/iOS install path. No service worker and no offline promise; the app stays online-first
+- **Installable web app** — manifest, standalone display, pixel app icons and a Chrome/Edge/iOS install path. No service worker and no offline promise; the app stays online-first. See [`docs/PWA.md`](./docs/PWA.md)
 - **Local-first data** — XP, completed lessons, artifacts and studio summaries in `localStorage`; no account required
 
 See [LAUNCH.md](./LAUNCH.md) for the launch checklist, env vars and the one pending manual approval.

@@ -18,6 +18,8 @@ Repo: **https://github.com/instictop-cmd/Bench** (public)
 - Signed session cookie, origin + JSON checks, moderation, per-session/IP/hour limits, daily cap, prompt cache, provider fallback, MCP rate limit and server allowlist
 - Campus map with sticky next action, collapsible completed ranks, XP, notebook, share button and optional email capture
 - Feedback layer: Pip state machine, log/stamp motion, three-level hints, guided/field modes and evidence-first boss sequences
+- Installable web app: `/manifest.webmanifest`, pixel 192/512/maskable and Apple 180 icons, standalone metadata, safe areas and Chrome/Edge/iOS install panel. No service worker, no offline promise
+- Install QA: `docs/PWA.md` and `scripts/check-pwa.mjs`
 - Nine applied field kits, one per rank, each with three deterministic checks and a unique artifact
 - Notebook detail with worked examples, eighteen daily drill cards, Markdown/JSON portfolio export and versioned local progress backup
 - Privacy, terms, AI disclosure, robots, sitemap, Open Graph image
@@ -31,6 +33,7 @@ npm run lint
 npm run typecheck
 npm run build
 npm run ai:check      # provider status + latency
+node scripts/check-pwa.mjs https://bench-sepia.vercel.app
 ```
 
 CI must be green on `main`. The production smoke test:
@@ -97,6 +100,8 @@ This is the global backstop behind the app-level session, IP and daily limits. 1
 - **Backup:** versioned JSON download verified; import validation rejects invalid data before writing
 - **MCP allowlist:** `POST /api/mcp/bench-notes` returns `200`; `POST /api/mcp/other` returns `404`
 - **Course complete:** `/complete` shows 2115 XP, 45/45 lessons, 2/2 studios, 9/9 field kits and 56/56 core artifacts
+- **Installable app:** manifest 200 `application/manifest+json`; 192/512/maskable/Apple icons load at the declared sizes; `apple-mobile-web-app-capable`, `black-translucent` status bar and `viewport-fit=cover` present; Chrome prompt simulation and iOS Share instruction verified; install panel hidden in standalone; no `/sw.js`
+- **PWA smoke:** `node scripts/check-pwa.mjs` → 16 passed, 0 failed, 1 expected info
 - **Mobile:** 390×844 has no horizontal overflow on campus, notebook, drill, portfolio, applied task or course complete
 - **Security gates:** `401` no session, `415` wrong content type, `403` cross-site, moderation refusal
 - **CI green on `main`; build, lint and typecheck pass**
