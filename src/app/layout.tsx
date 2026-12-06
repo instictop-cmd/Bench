@@ -30,6 +30,27 @@ export const metadata: Metadata = {
   title: { default: title, template: "%s — Bench" },
   description,
   applicationName: "Bench",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Bench",
+    statusBarStyle: "black-translucent",
+  },
+  formatDetection: { telephone: false },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      {
+        url: "/icons/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+    shortcut: ["/icon.svg"],
+  },
   authors: [{ name: "Bench" }],
   keywords: [
     "learn AI",
@@ -59,6 +80,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
+  colorScheme: "dark",
   themeColor: "#060a09",
 };
 

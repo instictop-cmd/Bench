@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { track } from "@vercel/analytics";
 import { Celebration, PipStatus } from "./Motion";
+import { InstallApp } from "./InstallApp";
 import { ProgressBackup } from "./ProgressBackup";
 import { LegalLinks } from "./LegalLinks";
 import { ShareButton } from "./ShareButton";
@@ -102,7 +103,7 @@ export function Campus() {
             />
           </div>
 
-          <div className="sticky bottom-3 z-20 mt-4 flex flex-col gap-2 border-2 border-accent bg-[#06110c]/95 px-3 py-3 shadow-[0_0_24px_rgba(125,255,179,0.12)] sm:flex-row sm:items-center sm:justify-between">
+          <div className="standalone-sticky sticky bottom-3 z-20 mt-4 flex flex-col gap-2 border-2 border-accent bg-[#06110c]/95 px-3 py-3 shadow-[0_0_24px_rgba(125,255,179,0.12)] sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <p className="pxfont text-[8px] tracking-[0.16em] text-accent">
                 UP NEXT
@@ -124,6 +125,8 @@ export function Campus() {
               {nextAction.label} →
             </Link>
           </div>
+
+          <InstallApp />
 
           {allDone ? (
             <div className="relative mt-4 overflow-hidden border-2 border-accent bg-accent/10 px-4 py-3">

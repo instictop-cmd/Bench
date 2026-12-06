@@ -52,6 +52,7 @@ It's built for people who don't write code: BBA, MBA, BCom, design, and anyone w
 - **Local progress with backup** — progress, studio summaries, drill state and settings export to a versioned JSON backup and restore with confirmation
 - **Share and signup** — a native share card and an optional email list
 - **Real AI behind the AI steps** — Agnes 3.0 Flash, streamed from a server route for `ai` commands and the model steps of a flow. Tool calls, evals, deploys, MCP lessons and the simulated shell are deterministic. Prompt scope, moderation, signed sessions, rate limits and authored fallbacks
+- **Installable web app** — manifest, standalone display, pixel app icons and a Chrome/Edge/iOS install path. No service worker and no offline promise; the app stays online-first
 - **Local-first data** — XP, completed lessons, artifacts and studio summaries in `localStorage`; no account required
 
 See [LAUNCH.md](./LAUNCH.md) for the launch checklist, env vars and the one pending manual approval.
@@ -147,6 +148,7 @@ src/
     connect/[id]/page.tsx switchboard MCP lessons
     request/[id]/page.tsx exchange API lessons
     pilot/[id]/page.tsx  cockpit terminal lessons
+    manifest.ts         installable web app manifest
     studio/[track]/page.tsx  operator and builder capstones
     apply/[id]/page.tsx  per-rank applied field kits
     notebook/page.tsx  artifact notebook and examples
@@ -172,6 +174,7 @@ src/
     StudioPlayer.tsx   capstone missions, real MCP wire, portfolio
     Notebook.tsx       artifact catalog, detail, drill prompt
     ProgressBackup.tsx export/import local progress
+    InstallApp.tsx     Chrome/iOS/desktop install panel
     Motion.tsx         Pip status, log reveal, stamp, celebration
     HintLadder.tsx     three deterministic hint levels
     LessonModeBar.tsx  guided/field mode switch
@@ -223,6 +226,8 @@ src/
     progress.ts        XP, completed lessons, artifacts
     useProgress.ts     useSyncExternalStore hook
 scripts/check-ai.mjs   provider smoke test
+scripts/check-pwa.mjs  manifest, icon and installable-route smoke test
+docs/PWA.md            install and device QA runbook
 .github/workflows/ci.yml  lint, typecheck, build
 .env.example           environment template
 LAUNCH.md              launch checklist and pending approvals

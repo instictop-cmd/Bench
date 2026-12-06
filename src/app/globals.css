@@ -903,3 +903,22 @@ input:focus-visible,
     touch-action: manipulation;
   }
 }
+
+/* ---------- installed app ---------- */
+
+@media (display-mode: standalone) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+
+  .crt {
+    min-height: 100dvh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .standalone-sticky {
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+}
