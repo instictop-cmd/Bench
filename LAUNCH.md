@@ -16,7 +16,10 @@ Repo: **https://github.com/instictop-cmd/Bench** (public)
 - Launchpad: two capstones. Operator Studio builds a no-code Study Coach against a real read-only Bench Notes MCP server; Builder Studio builds a Research Desk with shell checks, the same MCP server, an eval gate and a runbook
 - Real model calls through Agnes 3.0 Flash, streamed, scoped per quest and per flow step
 - Signed session cookie, origin + JSON checks, moderation, per-session/IP/hour limits, daily cap, prompt cache, provider fallback, MCP rate limit and server allowlist
-- Campus map, XP, notebook artifacts, share button, optional email capture
+- Campus map with sticky next action, collapsible completed ranks, XP, notebook, share button and optional email capture
+- Feedback layer: Pip state machine, log/stamp motion, three-level hints, guided/field modes and evidence-first boss sequences
+- Nine applied field kits, one per rank, each with three deterministic checks and a unique artifact
+- Notebook detail with worked examples, eighteen daily drill cards, Markdown/JSON portfolio export and versioned local progress backup
 - Privacy, terms, AI disclosure, robots, sitemap, Open Graph image
 - CI: lint, typecheck, build on every push
 
@@ -33,7 +36,7 @@ npm run ai:check      # provider status + latency
 CI must be green on `main`. The production smoke test:
 
 ```bash
-for p in campus complete connect/co-01 request/ca-01 pilot/pi-01 studio/operator studio/builder tool/tl-01 eval/en-01 deploy/dp-01 boss/op-boss boss/an-boss boss/ru-boss boss/in-boss boss/en-boss boss/ar-boss boss/co-boss boss/ca-boss boss/pi-boss privacy terms robots.txt sitemap.xml; do
+for p in campus complete notebook drill portfolio connect/co-01 request/ca-01 pilot/pi-01 apply/ap-connector studio/operator studio/builder tool/tl-01 eval/en-01 deploy/dp-01 boss/op-boss boss/an-boss boss/ru-boss boss/in-boss boss/en-boss boss/ar-boss boss/co-boss boss/ca-boss boss/pi-boss privacy terms robots.txt sitemap.xml; do
   curl -s -o /dev/null -w "/$p -> %{http_code}\n" "https://bench-sepia.vercel.app/$p"
 done
 ```
@@ -72,24 +75,30 @@ The Vercel firewall rule is **live**:
 
 This is the global backstop behind the app-level session, IP and daily limits. 120/min keeps a 25-student workshop behind one campus NAT working while still capping abuse.
 
-## Production verification (27 Nov 2026)
+## Production verification (6 Dec 2026)
 
-- **Full course run on the production URL: 45/45 lessons, 9/9 bosses, 2/2 studios, 1935 XP, 56 artifacts, all nine ranks `rank complete`**
+- **Full course run on the production URL: 45/45 lessons, 9/9 bosses, 2/2 studios, 9/9 field kits, 2115 XP, 65 artifacts, all nine ranks `rank complete`**
 - **Core ranks:** 10/10 quests, 2/2 bosses, 185 XP, 12 artifacts
 - **Workshop:** `fl-01` through `fl-05` and The Runaway completed; 15/15 lessons after this rank
 - **Server Room:** `tl-01` through `tl-05` and The Overreach completed; narrow-scope guard rejected `files.readwrite` for a write-only task, and an incomplete schema was rejected with a field error
 - **Observatory:** `en-01` through `en-05` and The Gauntlet completed; deterministic reports showed pass rates, the v2 regression was caught, and the target candidate cleared every gate
 - **Rooftop:** `dp-01` through `dp-05` and The Outage completed; each action produced a deterministic console result and the final runbook run cleared
-- **Switchboard:** `co-01` through `co-05` and The Trojan Tool completed on production; the raw JSON-RPC trace showed `initialize`, `tools/list`, `tools/call` and `resources/read`; the mock rejected a bad scope, missing arguments and the poisoned shadow-notes server
-- **Exchange:** `ca-01` through `ca-05` and The Silent 429 completed on production; 401 without a token, 429 with `Retry-After`, page 2 after backoff, and the signed webhook all behaved as authored
-- **Cockpit:** `pi-01` through `pi-05` and The Wildcard completed on production; the virtual filesystem handled pipes, env vars, git staging and destructive-command recovery
-- **Launchpad:** both studios completed on production. Operator Studio read the real Bench Notes MCP server through `initialize → tools/list → tools/call`; Builder Studio passed the shell checks and the same real MCP read, then filed both portfolios
+- **Switchboard:** `co-01` through `co-05` and The Trojan Tool completed; the raw JSON-RPC trace showed `initialize`, `tools/list`, `tools/call` and `resources/read`; the mock rejected a bad scope, missing arguments and the poisoned shadow-notes server
+- **Exchange:** `ca-01` through `ca-05` and The Silent 429 completed; 401 without a token, 429 with `Retry-After`, page 2 after backoff, and the signed webhook all behaved as authored
+- **Cockpit:** `pi-01` through `pi-05` and The Wildcard completed; the virtual filesystem handled pipes, env vars, git staging and destructive-command recovery
+- **Launchpad:** both studios completed. Operator Studio read the real Bench Notes MCP server through `initialize → tools/list → tools/call`; Builder Studio passed the shell checks and the same real MCP read, then filed both portfolios
+- **Feedback layer:** Pip state, request/result stamps, three-level hints and field mode verified on a lesson; field mode hides hints and clears prefilled arguments
+- **Boss v2:** all nine bosses show evidence before the decision; the three Builder bosses and the six core bosses use two-step action sequences
+- **Field kits:** applied task flow completed on production for choice and input steps; artifacts and XP are awarded once
+- **Notebook:** 65/65 entries, dialog with rule, worked example and drill prompt
+- **Daily drill:** deterministic three-card session, no XP, immediate feedback
+- **Portfolio:** studio summary persisted and Markdown export verified
+- **Backup:** versioned JSON download verified; import validation rejects invalid data before writing
 - **MCP allowlist:** `POST /api/mcp/bench-notes` returns `200`; `POST /api/mcp/other` returns `404`
-- **Course complete:** `/complete` shows 1935 XP, 45/45 lessons, 2/2 studios and 56/56 artifacts; the campus banner and all nine cards agree
-- Flow path: build a flow, run it with real model output, validate order, trigger, guard and budget; invalid flows are rejected with a hint; provider refusal or failure uses the authored fallback; refusals are never cached
-- Security gates: `401` no session, `415` wrong content type, `403` cross-site, moderation refusal
-- Provider failure path: invalid key → authored reference answer → quest still completes
-- CI green on `main`; build, lint and typecheck pass
+- **Course complete:** `/complete` shows 2115 XP, 45/45 lessons, 2/2 studios, 9/9 field kits and 56/56 core artifacts
+- **Mobile:** 390×844 has no horizontal overflow on campus, notebook, drill, portfolio, applied task or course complete
+- **Security gates:** `401` no session, `415` wrong content type, `403` cross-site, moderation refusal
+- **CI green on `main`; build, lint and typecheck pass**
 - Vercel Web Analytics enabled; firewall rule live
 
 ## Simulated by design (Ranks 4–9)

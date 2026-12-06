@@ -4,7 +4,7 @@ import { CourseComplete } from "@/components/CourseComplete";
 export const metadata: Metadata = {
   title: "Course complete",
   description:
-    "Nine ranks, forty-five lessons, nine trials, and both studios. The Bench course is complete.",
+    "Nine ranks, forty-five lessons, nine trials, two studios, and nine field kits. The Bench course is complete.",
   alternates: { canonical: "/complete" },
 };
 

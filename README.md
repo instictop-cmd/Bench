@@ -35,7 +35,7 @@ It's built for people who don't write code: BBA, MBA, BCom, design, and anyone w
 - **The prologue** — four beats, first win in under a minute: wake Pip, run your first command, ask something real, catch a confident lie
 - **Operator rank** — five quests on instruction: constraints, deliverables, roles, voice, and revision. Ends with **The Confident Liar** boss
 - **Analyst rank** — five quests on evidence: quoting a card, scope, recency, exact wording, and unsupported claims. Ends with **The Vague Machine** boss
-- **Campus map** — nine ranks in one course, with per-rank progress, boss trials, locked-rank unlock reasons, two studio capstones and a notebook of 56 artifacts
+- **Campus map** — nine ranks in one course, with a sticky next action, collapsible completed ranks, per-rank progress, boss trials, two studio capstones, nine field kits and a notebook of 65 artifacts
 - **The Workshop** — the Tinkerer rank: five `flow` lessons (chain steps, carry a variable, add a trigger, fail gracefully, build a daily routine with a step budget), ending in **The Runaway** boss. No code, real outputs, a run log and deterministic flow checks
 - **The Server Room** — the Integrator rank: five `tool` lessons (pick a tool, fill a schema, read a partial result, grant the least scope, inspect a model-proposed call), ending in **The Overreach** boss. Mock tools execute deterministically; no external side effects
 - **The Observatory** — the Engineer rank: five `eval` lessons (write a case, run a suite, triage a failure, catch a regression, set the gate), ending in **The Gauntlet** boss. Deterministic checks; the model is the candidate, never the judge
@@ -44,10 +44,15 @@ It's built for people who don't write code: BBA, MBA, BCom, design, and anyone w
 - **The Exchange** — the Caller rank: five `request` lessons (status envelopes, missing vs null, bearer keys, 429 and backoff, webhook signatures), ending in **The Silent 429** boss. A deterministic HTTP console
 - **The Cockpit** — the Pilot rank: five `operate` lessons (paths, pipes, safe changes, exit codes and env vars, git hygiene), ending in **The Wildcard** boss. A safe simulated filesystem with a real command grammar, history and reset
 - **The Launchpad** — two studio capstones. The Operator Studio builds a no-code Study Coach against a real read-only Bench Notes MCP server; the Builder Studio builds a Research Desk with a shell, the same MCP server, an eval gate and a runbook
-- **Course complete** — all 9 ranks, 45 lessons, 9 trials and 2 studios, with a 56-artifact notebook
+- **Feedback that teaches** — Pip reflects idle, working, success and warning states; requests, results and stamps animate in short 120–240ms steps; every lesson has a three-level hint ladder; after the boss, field mode removes hints and prefilled examples
+- **Evidence-first bosses** — every trial shows the manifest, log, response or terminal state before the question. The three Builder bosses and the six core bosses use two-step action sequences
+- **Applied field kits** — one optional practical mission per rank, 9 in total, each with three checked decisions and a unique artifact
+- **Notebook, drill and portfolio** — every artifact opens as a rule, worked example and drill prompt; the daily drill gives three review cards with no XP; filed studios export a Markdown/JSON portfolio
+- **Course complete** — all 9 ranks, 45 lessons, 9 trials, 2 studios and 9 field kits, with a 65-artifact notebook
+- **Local progress with backup** — progress, studio summaries, drill state and settings export to a versioned JSON backup and restore with confirmation
 - **Share and signup** — a native share card and an optional email list
 - **Real AI behind the AI steps** — Agnes 3.0 Flash, streamed from a server route for `ai` commands and the model steps of a flow. Tool calls, evals, deploys, MCP lessons and the simulated shell are deterministic. Prompt scope, moderation, signed sessions, rate limits and authored fallbacks
-- **Local progress** — XP, completed lessons and artifacts in `localStorage`; no account required
+- **Local-first data** — XP, completed lessons, artifacts and studio summaries in `localStorage`; no account required
 
 See [LAUNCH.md](./LAUNCH.md) for the launch checklist, env vars and the one pending manual approval.
 
@@ -63,11 +68,18 @@ See [LAUNCH.md](./LAUNCH.md) for the launch checklist, env vars and the one pend
 | --- | --- | --- |
 | ![Operator Studio](docs/studio-operator.png) | ![Builder Studio](docs/studio-builder.png) | ![Course complete](docs/course-complete.png) |
 
+| Evidence-first bosses | Applied field kits | The notebook |
+| --- | --- | --- |
+| ![Boss evidence](docs/boss.png) | ![Applied task](docs/apply.png) | ![Notebook](docs/notebook.png) |
+
+| Hints and field mode | Daily drill | Portfolio |
+| --- | --- | --- |
+| ![Field mode](docs/field-mode.png) | ![Daily drill](docs/drill.png) | ![Portfolio](docs/portfolio.png) |
+
 | The Server Room | The Observatory | The Rooftop |
 | --- | --- | --- |
 | ![Tool lessons](docs/tool.png) | ![Eval lessons](docs/eval.png) | ![Deploy lessons](docs/deploy.png) |
 
-![Course complete](docs/course-complete.png)
 
 ## Run it
 
@@ -136,6 +148,10 @@ src/
     request/[id]/page.tsx exchange API lessons
     pilot/[id]/page.tsx  cockpit terminal lessons
     studio/[track]/page.tsx  operator and builder capstones
+    apply/[id]/page.tsx  per-rank applied field kits
+    notebook/page.tsx  artifact notebook and examples
+    drill/page.tsx     daily review drill
+    portfolio/page.tsx studio portfolio export
     privacy/page.tsx   privacy policy
     terms/page.tsx     terms of use
     api/ai/route.ts    model proxy: scope, cap, cache, stream
@@ -149,11 +165,17 @@ src/
     ToolPlayer.tsx     tool palette, schema form, scopes, call log
     EvalPlayer.tsx     candidate picker, suite runner, eval report
     DeployPlayer.tsx   version timeline, logs, deploy console
+    AppliedPlayer.tsx  field kit missions, checks and evidence
     ConnectPlayer.tsx  MCP protocol lab and JSON-RPC trace
     RequestPlayer.tsx  API console and HTTP log
     PilotPlayer.tsx    terminal, virtual filesystem, checks
     StudioPlayer.tsx   capstone missions, real MCP wire, portfolio
-    CourseComplete.tsx the 56-artifact payoff page
+    Notebook.tsx       artifact catalog, detail, drill prompt
+    ProgressBackup.tsx export/import local progress
+    Motion.tsx         Pip status, log reveal, stamp, celebration
+    HintLadder.tsx     three deterministic hint levels
+    LessonModeBar.tsx  guided/field mode switch
+    CourseComplete.tsx the 65-artifact payoff page
     Campus.tsx         data-driven rank map, studios and notebook
     Dialogue.tsx       typewriter + Pip's voice
     Terminal.tsx       line renderer + streaming
@@ -174,7 +196,11 @@ src/
     request.ts         API endpoints, five lessons, expectations
     pilot.ts           shell setups, checks, five lessons
     studio.ts          operator and builder capstone missions
-    bosses.ts          nine rank bosses
+    applied.ts         nine applied field kits
+    hints.ts           three hints for every lesson and boss
+    notebook.ts        artifact catalog, examples, drill links
+    drills.ts          eighteen daily drill cards
+    bosses.ts          nine evidence-first bosses
   lib/
     ai.ts              Agnes provider
     ai-quests.ts       server-owned prompts, scopes, cards
@@ -186,6 +212,10 @@ src/
     mcp-runtime.ts     McpRuntime seam + deterministic JSON-RPC mock
     http-runtime.ts    HttpRuntime seam + deterministic API console
     shell-runtime.ts   ShellRuntime seam + safe virtual filesystem
+    studio-progress.ts validated studio summaries
+    backup.ts          versioned export/import for local data
+    lesson-mode.ts     guided/field preference
+    next-action.ts     one next step for the campus CTA
     moderation.ts      safety gate
     rate-limit.ts      memory + Redis limiter
     session.ts         signed session cookie
@@ -225,7 +255,7 @@ Next up:
 
 - Cloudflare migration — OpenNext spike on a branch, Vercel as fallback
 - Real adapters behind the existing seams: MCP tools, live evals, a sandboxed deploy, a real shell
-- Portfolio sharing and a classroom/cohort view
+- Public portfolio sharing and a classroom/cohort view
 - A shared rate limiter (Upstash) and Sentry as soon as the keys exist
 - Auth and synced progress once retention is proven
 
