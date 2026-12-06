@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { track } from "@vercel/analytics";
 import { hintsFor } from "@/game/hints";
 
 export function HintLadder({ lessonId }: { lessonId: string }) {
@@ -30,7 +31,11 @@ export function HintLadder({ lessonId }: { lessonId: string }) {
         <button
           type="button"
           className="termfont text-[15px] text-amber underline decoration-amber/40 underline-offset-4 hover:text-ink"
-          onClick={() => setLevel((value) => Math.min(3, value + 1))}
+          onClick={() => {
+            const next = Math.min(3, level + 1);
+            track("hint_reveal", { lesson: lessonId, level: next });
+            setLevel(next);
+          }}
           disabled={level >= 3}
         >
           {level === 0 ? "Need a hint?" : level < 3 ? "Next hint" : "No more hints"}
@@ -39,7 +44,10 @@ export function HintLadder({ lessonId }: { lessonId: string }) {
           <button
             type="button"
             className="termfont text-[14px] text-dim underline decoration-edge2 underline-offset-4 hover:text-ink"
-            onClick={() => setLevel(0)}
+            onClick={() => {
+              track("hint_hide", { lesson: lessonId });
+              setLevel(0);
+            }}
           >
             hide
           </button>

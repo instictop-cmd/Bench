@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { track } from "@vercel/analytics";
 import { useEffect, useMemo, useState } from "react";
 import { LegalLinks } from "./LegalLinks";
 import {
@@ -115,6 +116,10 @@ export function Notebook() {
 
     return result;
   }, [earned, filter, query]);
+
+  useEffect(() => {
+    track("notebook_open", { earned: earned.length });
+  }, [earned.length]);
 
   useEffect(() => {
     if (!selected) return;
@@ -339,7 +344,13 @@ export function Notebook() {
                           <button
                             key={entry.id}
                             type="button"
-                            onClick={() => setSelected(entry)}
+                            onClick={() => {
+                              track("notebook_entry_open", {
+                                artifact: entry.id,
+                                rank: entry.rank ?? "studio",
+                              });
+                              setSelected(entry);
+                            }}
                             className="min-w-0 border-2 border-edge bg-black/20 px-3 py-3 text-left transition-colors hover:border-edge2 hover:bg-accent/5"
                           >
                             <span className="kicker block">

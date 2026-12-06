@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { track } from "@vercel/analytics";
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { LegalLinks } from "@/components/LegalLinks";
 import {
   availableDrillCards,
@@ -40,6 +41,8 @@ export default function DrillPage() {
     () => decodeDrillSession(raw),
     [raw],
   );
+  const sessionDay = session?.day;
+  const trackedDay = useRef<string | null>(null);
 
   useEffect(() => {
     const completed = readProgress().completed;
@@ -57,6 +60,15 @@ export default function DrillPage() {
       saveDrillSession(createDrillSession(completed));
     }
   }, [progress.completed]);
+
+  useEffect(() => {
+    if (!session || !sessionDay || trackedDay.current === sessionDay) return;
+    trackedDay.current = sessionDay;
+    track("drill_start", {
+      day: sessionDay,
+      cards: session.cardIds.length,
+    });
+  }, [session, sessionDay]);
 
   useEffect(() => {
     const checkDay = () => {
@@ -91,6 +103,13 @@ export default function DrillPage() {
 
   function choose(cardId: string, optionId: string) {
     if (!session || session.picks[cardId]) return;
+    const card = drillCardById(cardId);
+    const correct = Boolean(
+      card?.options.some(
+        (option) => option.id === optionId && option.correct,
+      ),
+    );
+    track("drill_answer", { card: cardId, correct });
     saveDrillSession(setDrillPick(session, cardId, optionId));
   }
 

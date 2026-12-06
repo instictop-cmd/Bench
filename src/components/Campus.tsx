@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { track } from "@vercel/analytics";
 import { Celebration, PipStatus } from "./Motion";
 import { ProgressBackup } from "./ProgressBackup";
 import { LegalLinks } from "./LegalLinks";
@@ -110,7 +111,16 @@ export function Campus() {
                 {nextAction.title}
               </p>
             </div>
-            <Link href={nextAction.href} className="pixel-btn shrink-0">
+            <Link
+              href={nextAction.href}
+              className="pixel-btn shrink-0"
+              onClick={() =>
+                track("next_action_click", {
+                  kind: nextAction.kind,
+                  title: nextAction.title,
+                })
+              }
+            >
               {nextAction.label} →
             </Link>
           </div>

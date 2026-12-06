@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { track } from "@vercel/analytics";
 import {
   applyBackup,
   downloadBackup,
@@ -25,6 +26,11 @@ export function ProgressBackup() {
   function handleExport() {
     const backup = downloadBackup();
     const summary = summarizeBackup(backup);
+    track("backup_export", {
+      xp: summary.xp,
+      artifacts: summary.artifacts,
+      studios: summary.studios,
+    });
     setPending(null);
     setError("");
     setNotice(
@@ -66,6 +72,11 @@ export function ProgressBackup() {
     if (!pending) return;
 
     const result = applyBackup(pending.backup);
+    track("backup_import", {
+      xp: pending.summary.xp,
+      artifacts: pending.summary.artifacts,
+      studios: pending.summary.studios,
+    });
     if (!result.ok) {
       setError(result.error);
       setPending(null);

@@ -9,6 +9,10 @@ import { LegalLinks } from "./LegalLinks";
 import { ShareButton } from "./ShareButton";
 import { completeQuest } from "@/lib/progress";
 import { useProgress } from "@/lib/useProgress";
+import { BOSS_EXERCISES } from "@/game/boss-exercises";
+import { httpRuntime } from "@/lib/http-runtime";
+import { mcpRuntime } from "@/lib/mcp-runtime";
+import { shellRuntime } from "@/lib/shell-runtime";
 import type {
   Boss,
   BossClaim,
@@ -45,6 +49,11 @@ export function BossPlayer({ boss }: { boss: Boss }) {
   const [stepFailed, setStepFailed] = useState(false);
   const [done, setDone] = useState(false);
   const [awarded, setAwarded] = useState(false);
+  const [exerciseState, setExerciseState] = useState<"idle" | "running" | "done" | "failed">("idle");
+  const [exerciseOutput, setExerciseOutput] = useState("");
+  const [exerciseMessage, setExerciseMessage] = useState("");
+  const [exerciseOk, setExerciseOk] = useState(false);
+  const [exerciseHint, setExerciseHint] = useState("");
   const progress = useProgress();
   const rank = RANKS.find((item) => item.id === boss.rank);
   const exit = nextRankEntry(boss.rank);
@@ -54,11 +63,13 @@ export function BossPlayer({ boss }: { boss: Boss }) {
   const activePrompt = step?.prompt ?? round.prompt;
   const activeEvidence = step?.evidence ?? round.evidence;
   const activeOptions = step?.options ?? round.options;
+  const exercise = step ? BOSS_EXERCISES[`${boss.id}:${round.id}:${step.id}`] : undefined;
   const alive = useRef(true);
   const scoreRef = useRef(0);
 
   useEffect(() => {
     alive.current = true;
+    if (boss.id === "ca-boss") httpRuntime.reset?.();
     track("boss_start", { boss: boss.id });
     return () => {
       alive.current = false;
@@ -73,8 +84,84 @@ export function BossPlayer({ boss }: { boss: Boss }) {
     setScore(scoreRef.current);
   }
 
+  async function runExercise() {
+    if (!exercise || exerciseState === "running") return;
+    setExerciseState("running");
+    setExerciseOutput("");
+    setExerciseMessage("");
+    setExerciseHint("");
+    setExerciseOk(false);
+
+    try {
+      if (exercise.kind === "mcp") {
+        if (exercise.operation === "connect") {
+          const result = await mcpRuntime.connect(exercise.serverId);
+          setExerciseOutput(result.raw);
+          setExerciseOk(exercise.expected === "ok");
+        } else if (exercise.operation === "listTools") {
+          const result = await mcpRuntime.listTools(exercise.serverId);
+          setExerciseOutput(result.raw);
+          setExerciseOk(exercise.expected === "ok");
+        } else {
+          const result = await mcpRuntime.callTool(
+            exercise.serverId,
+            exercise.tool ?? "",
+            exercise.args ?? {},
+            exercise.scope ?? "",
+          );
+          setExerciseOutput(result.raw);
+          setExerciseOk(
+            exercise.expected === "ok" ? result.ok : !result.ok,
+          );
+        }
+        setExerciseState("done");
+      } else if (exercise.kind === "http") {
+        const response = await httpRuntime.send({
+          method: exercise.method,
+          path: exercise.path,
+          query: exercise.query ?? {},
+          headers: exercise.headers ?? {},
+          body: exercise.body,
+        });
+        setExerciseOutput(`HTTP ${response.status}\n${response.body}`);
+        const ok = response.status === exercise.expectedStatus;
+        setExerciseOk(ok);
+        setExerciseState(ok ? "done" : "failed");
+        setExerciseMessage(
+          ok
+            ? `status ${response.status} · expected ${exercise.expectedStatus}`
+            : `status ${response.status} · expected ${exercise.expectedStatus}`,
+        );
+      } else {
+        const state = shellRuntime.init(exercise.setup);
+        const result = shellRuntime.exec(exercise.command, state);
+        const output = `$ ${exercise.command}\n${result.output}\n[exit ${result.exitCode}]`;
+        setExerciseOutput(output);
+        const ok =
+          result.exitCode === exercise.expectedExit &&
+          (!exercise.outputIncludes ||
+            result.output.includes(exercise.outputIncludes));
+        setExerciseOk(ok);
+        setExerciseState(ok ? "done" : "failed");
+        setExerciseMessage(
+          ok
+            ? "command ran · output matched"
+            : "command did not match the expected result",
+        );
+      }
+      track("boss_exercise", { boss: boss.id, step: step?.id ?? "", kind: exercise.kind });
+    } catch {
+      setExerciseState("failed");
+      setExerciseMessage("the runtime did not answer. run the move again.");
+    }
+  }
+
   function pick(id: string, correct: boolean) {
     if (revealed) return;
+    if (exercise && !exerciseOk) {
+      setExerciseHint("Run the move first, then choose the action.");
+      return;
+    }
     setPicked(id);
     setRevealed(true);
 
@@ -88,6 +175,14 @@ export function BossPlayer({ boss }: { boss: Boss }) {
     }
 
     if (correct) addPoint();
+  }
+
+  function resetExercise() {
+    setExerciseState("idle");
+    setExerciseOutput("");
+    setExerciseMessage("");
+    setExerciseOk(false);
+    setExerciseHint("");
   }
 
   function next() {
@@ -107,6 +202,7 @@ export function BossPlayer({ boss }: { boss: Boss }) {
     setRoundIndex((value) => value + 1);
     setStepIndex(0);
     setStepFailed(false);
+    resetExercise();
     setPicked(null);
     setRevealed(false);
   }
@@ -117,6 +213,7 @@ export function BossPlayer({ boss }: { boss: Boss }) {
       setStepIndex((value) => value + 1);
       setPicked(null);
       setRevealed(false);
+      resetExercise();
       return;
     }
     next();
@@ -130,6 +227,7 @@ export function BossPlayer({ boss }: { boss: Boss }) {
     setStepFailed(false);
     setPicked(null);
     setRevealed(false);
+    resetExercise();
     setDone(false);
     setAwarded(false);
   }
@@ -271,6 +369,52 @@ export function BossPlayer({ boss }: { boss: Boss }) {
                 <EvidencePanel evidence={activeEvidence} />
               ) : null}
 
+              {step && exercise ? (
+                <div className="border-2 border-amber/60 bg-amber/5 px-3 py-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="pxfont text-[8px] tracking-[0.14em] text-amber">
+                        RUN THE MOVE
+                      </p>
+                      <p className="termfont mt-1 text-[15px] text-ink">
+                        {exercise.label}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="pixel-btn pixel-btn--ghost px-3 py-1.5 text-[13px]"
+                      onClick={() => void runExercise()}
+                      disabled={exerciseState === "running"}
+                    >
+                      {exerciseState === "running"
+                        ? "running…"
+                        : exerciseState === "idle"
+                          ? "Run it"
+                          : "Run again"}
+                    </button>
+                  </div>
+                  {exerciseOutput ? (
+                    <pre className="termfont mt-2 max-h-44 overflow-y-auto whitespace-pre-wrap border-2 border-edge bg-black/25 px-2 py-2 text-[13px] leading-snug text-dim">
+                      {exerciseOutput}
+                    </pre>
+                  ) : null}
+                  {exerciseMessage ? (
+                    <p
+                      className={`termfont mt-2 text-[14px] ${
+                        exerciseOk ? "text-accent" : "text-amber"
+                      }`}
+                    >
+                      {exerciseMessage}
+                    </p>
+                  ) : null}
+                  {exerciseHint ? (
+                    <p className="termfont mt-2 text-[14px] text-amber">
+                      {exerciseHint}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+
               {!done && !steps && round.claims ? (
                 <>
                   <p className="termfont text-[17px] text-dim">
@@ -319,8 +463,9 @@ export function BossPlayer({ boss }: { boss: Boss }) {
                       <button
                         key={option.id}
                         type="button"
+                        disabled={Boolean(exercise && !exerciseOk)}
                         onClick={() => pick(option.id, option.correct)}
-                        className={`border-2 px-3 py-2 text-left termfont text-[18px] leading-[1.3] text-ink ${state}`}
+                        className={`border-2 px-3 py-2 text-left termfont text-[18px] leading-[1.3] text-ink ${state} disabled:opacity-50`}
                       >
                         {option.label}
                       </button>

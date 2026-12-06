@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useSyncExternalStore } from "react";
+import { track } from "@vercel/analytics";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { LegalLinks } from "@/components/LegalLinks";
 import { ProgressBackup } from "@/components/ProgressBackup";
 import { notebookEntriesEarned, type NotebookEntry } from "@/game/notebook";
@@ -173,8 +174,13 @@ export default function PortfolioPage() {
 
   const hasFiled = filed.length > 0;
 
+  useEffect(() => {
+    track("portfolio_view");
+  }, []);
+
   function downloadMarkdown() {
     if (!hasFiled) return;
+    track("portfolio_export", { format: "markdown", studios: filed.length });
     downloadTextFile(
       `bench-portfolio-${exportStamp()}.md`,
       markdownFor(filed, artifacts),
@@ -184,6 +190,7 @@ export default function PortfolioPage() {
 
   function downloadJson() {
     if (!hasFiled) return;
+    track("portfolio_export", { format: "json", studios: filed.length });
     downloadTextFile(
       `bench-portfolio-${exportStamp()}.json`,
       jsonFor(filed, artifacts),

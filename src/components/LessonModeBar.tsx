@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@vercel/analytics";
 import { useProgress } from "@/lib/useProgress";
 import {
   fieldUnlocked,
@@ -34,7 +35,11 @@ export function LessonModeBar({ rank }: { rank: RankId }) {
       <button
         type="button"
         className="termfont border-2 border-edge2 px-2.5 py-1.5 text-[14px] text-amber hover:border-accent hover:text-ink"
-        onClick={() => setMode(mode === "field" ? "guided" : "field")}
+        onClick={() => {
+          const next = mode === "field" ? "guided" : "field";
+          track("mode_toggle", { rank, mode: next });
+          setMode(next);
+        }}
       >
         {mode === "field" ? "guided" : "field"}
       </button>
