@@ -583,12 +583,20 @@ export function Campus() {
               {bossesDone} of {totals.bosses} bosses · {studiosDone} of{" "}
               {totals.studios} studios · {appliedDone} of {totals.applied} field kits
             </span>
-            <Link
-              href="/"
-              className="termfont text-[14px] text-dim underline decoration-edge2 underline-offset-4 hover:text-ink"
-            >
-              home
-            </Link>
+            <div className="flex items-center gap-4">
+              <Link
+                href="/install"
+                className="termfont text-[14px] text-dim underline decoration-edge2 underline-offset-4 hover:text-ink"
+              >
+                install app
+              </Link>
+              <Link
+                href="/"
+                className="termfont text-[14px] text-dim underline decoration-edge2 underline-offset-4 hover:text-ink"
+              >
+                home
+              </Link>
+            </div>
           </div>
           <LegalLinks />
         </footer>

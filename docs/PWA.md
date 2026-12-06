@@ -32,34 +32,34 @@ Scope `/` keeps every route, including shortcuts, inside the installed window. L
 
 ## Install paths
 
-The campus CTA appears only after at least one completed lesson. It is hidden when the app is already running standalone, after "not now" (30 days, stored in `bench.install.v1`), and on non-iOS browsers until `beforeinstallprompt` fires.
+The install panel appears on the landing page and campus from the first visit. It is hidden when the app is already running standalone or installed, and after "not now" (30 days, stored in `bench.install.v1`). Chrome/Edge show an install button when `beforeinstallprompt` is available; otherwise the panel gives the browser-menu fallback. iOS always shows Share instructions because there is no install event.
 
 ### Chrome Android
 
 1. Open the production HTTPS URL in Chrome with a fresh profile, or uninstall Bench first.
-2. Complete one lesson and return to `/campus`.
-3. Tap **Install Bench** and accept the native prompt.
-4. Open the new home screen icon.
+2. Open `/campus` or `/install`.
+3. Tap **Install Bench** if the button is available, or use Chrome menu → **Install app / Add to Home screen**.
+4. Accept the prompt and open the new home screen icon.
 
 Pass: the icon opens `/campus` with no address bar, the status bar uses `#060a09`, and Android back returns through app history, then leaves the app from `/campus`.
 
-If the CTA is absent, use Chrome's menu: **Install app** or **Add to Home screen**. The address bar install icon also works where Chrome exposes it.
+If the install button is absent, the panel links to `/install` and shows Chrome's menu path. The address bar install icon also works where Chrome exposes it.
 
-### iOS Safari
+### iOS Safari and Chrome
 
-1. Open the production URL in Safari. Chrome, Firefox and Edge on iOS cannot install a PWA.
-2. Complete one lesson and return to `/campus`.
-3. Tap **Share → Add to Home Screen → Add**. iOS has no programmatic install prompt; the CTA is instructions only and has no install button.
+1. Open the production URL in Safari or Chrome on iOS 16.4 or later.
+2. Tap **Share → Add to Home Screen → Add**. iOS never fires a programmatic install prompt, so the panel is instructions-only.
+3. On iOS 26, keep **Open as Web App** turned on.
 4. Open the new home screen icon.
 
-Pass: the icon opens `/campus` without Safari chrome, the translucent status bar overlays the app background and stays readable, and page content starts below the notch or Dynamic Island and above the home indicator.
+Pass: the icon opens `/campus` without browser chrome, the translucent status bar overlays the app background and stays readable, and page content starts below the notch or Dynamic Island and above the home indicator.
 
-In Chrome, Firefox or Edge on iOS the CTA says to open Bench in Safari. That is expected; there is no install button in those browsers.
+Chrome and Edge on iOS 16.4+ can also add a site from their Share menu. Safari remains the most reliable path. In an in-app browser (Instagram, WhatsApp, Gmail, LinkedIn), use “open in browser” first.
 
 ### Desktop Chrome and Edge
 
-1. Open the production HTTPS URL in Chrome or Edge and complete one lesson.
-2. Use the install icon in the address bar, or the **Install Bench** CTA.
+1. Open the production HTTPS URL in Chrome or Edge.
+2. Use the install icon in the address bar or the **Install Bench** CTA.
 3. Install and open the app window.
 
 Pass: Bench opens at `/campus` in a standalone window with no tab strip or address bar, normal window controls, and working back history.
@@ -100,7 +100,7 @@ Pass: `/campus` on cold launch, standalone display, correct icon, no content und
 
 Pass: `/campus`, no Safari chrome, translucent status bar with page content starting below it, home indicator clear, correct home screen icon, back returns to the previous page.
 
-Also open the site in Chrome on iOS. Pass: the CTA says to use Safari and shows no install button.
+Also open the site in Chrome on iOS 16.4+. Pass: the panel shows Share → Add to Home Screen instructions and no fake install button. On older iOS, use Safari.
 
 ### Desktop
 
@@ -189,7 +189,7 @@ Pass: every route returns 200 and `jq` exits 0.
 
 ### No install CTA
 
-The CTA requires at least one completed lesson. Check that the app is not already standalone and that "not now" was not tapped in the last 30 days (`bench.install.v1`). For an install button, use Chrome or Edge; iOS Safari shows instructions instead, and other iOS browsers must open Safari. On non-iOS browsers the CTA needs `beforeinstallprompt`, which may not fire on HTTP, with an invalid manifest, or when Chrome decides the site is not installable. Use the browser menu or address bar install instead.
+The panel should appear from the first visit. Check that the app is not already standalone and that "not now" was not tapped in the last 30 days (`bench.install.v1`). For an install button, use Chrome or Edge. iOS Safari and Chrome show Share instructions instead. If a Chromium browser has no button, use the menu or address-bar install action; `beforeinstallprompt` is not guaranteed on every load or device.
 
 ### iOS Add to Home Screen is missing
 

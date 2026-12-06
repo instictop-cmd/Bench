@@ -2,6 +2,10 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Press_Start_2P, VT323 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import {
+  PWA_BOOTSTRAP_SCRIPT,
+  PwaInstallProvider,
+} from "@/components/PwaInstallProvider";
 import "./globals.css";
 
 const press = Press_Start_2P({
@@ -90,7 +94,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${press.variable} ${vt.variable}`}>
       <body>
-        {children}
+        <script
+          dangerouslySetInnerHTML={{ __html: PWA_BOOTSTRAP_SCRIPT }}
+        />
+        <PwaInstallProvider>{children}</PwaInstallProvider>
         <Analytics />
       </body>
     </html>

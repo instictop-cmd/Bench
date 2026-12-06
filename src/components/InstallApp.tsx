@@ -1,135 +1,48 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { track } from "@vercel/analytics";
-import { useProgress } from "@/lib/useProgress";
+import Link from "next/link";
+import { usePwaInstall, type InstallEnvironment } from "./PwaInstallProvider";
 
-type InstallPromptEvent = Event & {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
-};
-
-type NavigatorWithStandalone = Navigator & { standalone?: boolean };
-
-const DISMISS_KEY = "bench.install.v1";
-const DISMISS_DAYS = 30;
-
-function isStandalone() {
-  return (
-    window.matchMedia("(display-mode: standalone)").matches ||
-    (navigator as NavigatorWithStandalone).standalone === true
-  );
-}
-
-function isIos() {
-  return (
-    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-  );
-}
-
-function isIosSafari() {
-  return (
-    isIos() &&
-    /Safari/.test(navigator.userAgent) &&
-    !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent)
-  );
-}
-
-function dismissedRecently() {
-  try {
-    const raw = window.localStorage.getItem(DISMISS_KEY);
-    if (!raw) return false;
-    const parsed = JSON.parse(raw) as { at?: unknown };
-    if (typeof parsed.at !== "number") return false;
-    return Date.now() - parsed.at < DISMISS_DAYS * 24 * 60 * 60 * 1000;
-  } catch {
-    return false;
+function guidance(environment: InstallEnvironment, hasPrompt: boolean) {
+  if (hasPrompt) {
+    return "Install Bench as an app. It opens at the campus, without browser chrome.";
   }
-}
 
-function dismiss() {
-  try {
-    window.localStorage.setItem(
-      DISMISS_KEY,
-      JSON.stringify({ at: Date.now() }),
-    );
-  } catch {
-    // Local storage can be unavailable in private modes.
+  if (environment === "ios-safari" || environment === "ios-chrome") {
+    return "Tap Share, then Add to Home Screen. On iOS 26, keep Open as Web App on.";
   }
+
+  if (environment === "ios-other") {
+    return "Open this page in Safari or Chrome, then use Share → Add to Home Screen.";
+  }
+
+  if (environment === "android-chrome") {
+    return "Chrome menu → Install app or Add to Home screen. The address bar may also show an install icon.";
+  }
+
+  if (environment === "desktop-chromium") {
+    return "Use the install icon in the address bar, or browser menu → Install Bench.";
+  }
+
+  if (environment === "in-app") {
+    return "This is an in-app browser. Open Bench in Chrome or Safari to install it.";
+  }
+
+  return "Open Bench in Chrome or Safari, then use the browser’s install or Add to Home Screen action.";
 }
 
 export function InstallApp() {
-  const progress = useProgress();
-  const [deferred, setDeferred] = useState<InstallPromptEvent | null>(null);
-  const [installed, setInstalled] = useState(false);
-  const [standalone] = useState(() =>
-    typeof window === "undefined" ? false : isStandalone(),
-  );
-  const [ios] = useState(() =>
-    typeof window === "undefined" ? false : isIos(),
-  );
-  const [iosSafari] = useState(() =>
-    typeof window === "undefined" ? false : isIosSafari(),
-  );
-  const [hidden, setHidden] = useState(() =>
-    typeof window === "undefined" ? true : dismissedRecently(),
-  );
+  const {
+    environment,
+    promptEvent,
+    installed,
+    standalone,
+    dismissed,
+    install,
+    dismiss,
+  } = usePwaInstall();
 
-  useEffect(() => {
-    if (standalone) {
-      track("pwa_standalone_launch");
-    }
-
-    function onPrompt(event: Event) {
-      event.preventDefault();
-      setDeferred(event as InstallPromptEvent);
-      track("pwa_install_available");
-    }
-
-    function onInstalled() {
-      setInstalled(true);
-      setDeferred(null);
-      track("pwa_installed");
-    }
-
-    window.addEventListener("beforeinstallprompt", onPrompt);
-    window.addEventListener("appinstalled", onInstalled);
-    return () => {
-      window.removeEventListener("beforeinstallprompt", onPrompt);
-      window.removeEventListener("appinstalled", onInstalled);
-    };
-  }, [standalone]);
-
-  const show =
-    progress.completed.length > 0 &&
-    !installed &&
-    !standalone &&
-    !hidden &&
-    (Boolean(deferred) || ios);
-
-  if (!show) return null;
-
-  async function install() {
-    if (!deferred) return;
-    track("pwa_install_clicked");
-    try {
-      await deferred.prompt();
-      const choice = await deferred.userChoice;
-      track("pwa_install_choice", { outcome: choice.outcome });
-      if (choice.outcome === "accepted") {
-        setDeferred(null);
-      }
-    } catch {
-      setDeferred(null);
-    }
-  }
-
-  function close() {
-    dismiss();
-    setHidden(true);
-    track("pwa_install_dismissed", { platform: ios ? "ios" : "chromium" });
-  }
+  if (installed || standalone || dismissed) return null;
 
   return (
     <section className="pixel-panel pixel-panel--lit relative mt-4 overflow-hidden">
@@ -141,28 +54,25 @@ export function InstallApp() {
             KEEP BENCH ONE TAP AWAY
           </h2>
           <p className="termfont mt-1 max-w-xl text-[16px] leading-snug text-dim">
-            {ios
-              ? iosSafari
-                ? "Add Bench to your Home Screen from Safari. Progress stays in this browser."
-                : "Open Bench in Safari to add it to your Home Screen."
-              : "Install Bench as an app. It opens at the campus, without browser chrome."}
+            {guidance(environment, Boolean(promptEvent))}
           </p>
-          {ios && iosSafari ? (
-            <p className="termfont mt-2 text-[15px] leading-snug text-amber">
-              Tap Share → Add to Home Screen.
-            </p>
-          ) : null}
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          {!ios ? (
-            <button type="button" className="pixel-btn" onClick={install}>
+          {promptEvent ? (
+            <button type="button" className="pixel-btn" onClick={() => void install()}>
               Install Bench
             </button>
           ) : null}
+          <Link
+            href="/install"
+            className="termfont border-2 border-edge2 px-3 py-2 text-[14px] text-amber hover:border-accent hover:text-ink"
+          >
+            how to install →
+          </Link>
           <button
             type="button"
             className="termfont border-2 border-edge2 px-3 py-2 text-[14px] text-dim hover:border-accent hover:text-ink"
-            onClick={close}
+            onClick={dismiss}
           >
             not now
           </button>

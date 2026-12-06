@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PipSprite } from "@/components/PipSprite";
 import { ProgressStrip } from "@/components/ProgressStrip";
 import { LegalLinks } from "@/components/LegalLinks";
+import { InstallApp } from "@/components/InstallApp";
 
 export default function Home() {
   return (
@@ -57,6 +58,8 @@ export default function Home() {
             </p>
 
             <ProgressStrip />
+
+            <InstallApp />
           </section>
 
           <section className="pixel-panel pixel-panel--lit relative order-first overflow-hidden lg:order-last">
@@ -116,7 +119,15 @@ export default function Home() {
               <span aria-hidden>→</span>
               <span>Pilot</span>
             </div>
-            <span className="termfont text-[14px] text-edge2">v0.1</span>
+            <div className="flex items-center gap-4">
+              <Link
+                href="/install"
+                className="termfont text-[14px] text-dim underline decoration-edge2 underline-offset-4 hover:text-ink"
+              >
+                install app
+              </Link>
+              <span className="termfont text-[14px] text-edge2">v0.1</span>
+            </div>
           </div>
           <LegalLinks />
         </footer>

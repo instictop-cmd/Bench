@@ -37,6 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/play", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/campus", priority: 0.9, changeFrequency: "weekly" as const },
     { path: "/complete", priority: 0.5, changeFrequency: "monthly" as const },
+    { path: "/install", priority: 0.5, changeFrequency: "monthly" as const },
     { path: "/notebook", priority: 0.5, changeFrequency: "weekly" as const },
     { path: "/drill", priority: 0.5, changeFrequency: "weekly" as const },
     { path: "/portfolio", priority: 0.5, changeFrequency: "monthly" as const },
