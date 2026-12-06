@@ -118,8 +118,8 @@ export function Notebook() {
   }, [earned, filter, query]);
 
   useEffect(() => {
-    track("notebook_open", { earned: earned.length });
-  }, [earned.length]);
+    track("notebook_open");
+  }, []);
 
   useEffect(() => {
     if (!selected) return;

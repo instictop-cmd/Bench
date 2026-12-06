@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { track } from "@vercel/analytics";
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { LegalLinks } from "@/components/LegalLinks";
 import { ProgressBackup } from "@/components/ProgressBackup";
 import { notebookEntriesEarned, type NotebookEntry } from "@/game/notebook";
@@ -173,8 +173,11 @@ export default function PortfolioPage() {
   );
 
   const hasFiled = filed.length > 0;
+  const trackedView = useRef(false);
 
   useEffect(() => {
+    if (trackedView.current) return;
+    trackedView.current = true;
     track("portfolio_view");
   }, []);
 
