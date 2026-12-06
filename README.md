@@ -45,7 +45,7 @@ It's built for people who don't write code: BBA, MBA, BCom, design, and anyone w
 - **The Cockpit** — the Pilot rank: five `operate` lessons (paths, pipes, safe changes, exit codes and env vars, git hygiene), ending in **The Wildcard** boss. A safe simulated filesystem with a real command grammar, history and reset
 - **The Launchpad** — two studio capstones. The Operator Studio builds a no-code Study Coach against a real read-only Bench Notes MCP server; the Builder Studio builds a Research Desk with a shell, the same MCP server, an eval gate and a runbook
 - **Feedback that teaches** — Pip reflects idle, working, success and warning states; requests, results and stamps animate in short 120–240ms steps; every lesson has a three-level hint ladder; after the boss, field mode removes hints and prefilled examples
-- **Evidence-first bosses** — every trial shows the manifest, log, response or terminal state before the question. The three Builder bosses and the six core bosses use two-step action sequences
+- **Evidence-first bosses** — every trial shows the manifest, log, response or terminal state before the question. The three Builder bosses run the move through `McpRuntime`, `HttpRuntime` or `ShellRuntime`; all nine use two-step action sequences
 - **Applied field kits** — one optional practical mission per rank, 9 in total, each with three checked decisions and a unique artifact
 - **Notebook, drill and portfolio** — every artifact opens as a rule, worked example and drill prompt; the daily drill gives three review cards with no XP; filed studios export a Markdown/JSON portfolio
 - **Course complete** — all 9 ranks, 45 lessons, 9 trials, 2 studios and 9 field kits, with a 65-artifact notebook
@@ -201,6 +201,7 @@ src/
     notebook.ts        artifact catalog, examples, drill links
     drills.ts          eighteen daily drill cards
     bosses.ts          nine evidence-first bosses
+    boss-exercises.ts  runtime-backed MCP, HTTP and shell boss moves
   lib/
     ai.ts              Agnes provider
     ai-quests.ts       server-owned prompts, scopes, cards

@@ -88,7 +88,8 @@ This is the global backstop behind the app-level session, IP and daily limits. 1
 - **Cockpit:** `pi-01` through `pi-05` and The Wildcard completed; the virtual filesystem handled pipes, env vars, git staging and destructive-command recovery
 - **Launchpad:** both studios completed. Operator Studio read the real Bench Notes MCP server through `initialize → tools/list → tools/call`; Builder Studio passed the shell checks and the same real MCP read, then filed both portfolios
 - **Feedback layer:** Pip state, request/result stamps, three-level hints and field mode verified on a lesson; field mode hides hints and clears prefilled arguments
-- **Boss v2:** all nine bosses show evidence before the decision; the three Builder bosses and the six core bosses use two-step action sequences
+- **Boss v2:** all nine bosses show evidence before the decision. The three Builder bosses execute the move through `McpRuntime`, `HttpRuntime` and `ShellRuntime` before the learner can answer; all nine use two-step action sequences
+- **Analytics:** events added for hint levels, mode toggle, campus next action, notebook open/entry, drill start/answer, portfolio view/export, backup export/import and boss runtime exercises
 - **Field kits:** applied task flow completed on production for choice and input steps; artifacts and XP are awarded once
 - **Notebook:** 65/65 entries, dialog with rule, worked example and drill prompt
 - **Daily drill:** deterministic three-card session, no XP, immediate feedback
