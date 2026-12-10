@@ -103,6 +103,8 @@ This is the global backstop behind the app-level session, IP and daily limits. 1
 - **Course complete:** `/complete` shows 2115 XP, 45/45 lessons, 2/2 studios, 9/9 field kits and 56/56 core artifacts
 - **Installable app:** manifest 200 `application/manifest+json`; 192/512/maskable/Apple icons load at the declared sizes; `apple-mobile-web-app-capable`, `black-translucent` status bar and `viewport-fit=cover` present; Chrome prompt simulation and iOS Share instruction verified; install panel hidden in standalone; no `/sw.js`
 - **PWA smoke:** `node scripts/check-pwa.mjs` → 16 passed, 0 failed, 1 expected info
+- **Hints:** per-lesson three-level hint triples authored for all 104 new curriculum lessons (`hints-a`…`hints-d`, merged into `HINT_STEPS`); production spot-check shows lesson-specific text, not the generic fallback
+- **Full regression:** 180 routes (104 new lessons, 45 existing lessons, 9 bosses, 9 applied, 6 studios, 7 pages) at 390px — all return 200 with rendered content and no page errors
 - **Mobile:** 390×844 has no horizontal overflow on campus, notebook, drill, portfolio, applied task or course complete
 - **Security gates:** `401` no session, `415` wrong content type, `403` cross-site, moderation refusal
 - **CI green on `main`; build, lint and typecheck pass**
