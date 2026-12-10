@@ -12,11 +12,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { track } = await params;
 
-  if (track !== "operator" && track !== "builder") {
-    return { title: "The Studio" };
-  }
-
-  const studio = studioForTrack(track);
+  const studio = studioForTrack(track as never);
   if (!studio) return { title: "The Studio" };
 
   return {
@@ -33,9 +29,7 @@ export default async function StudioPage({
 }) {
   const { track } = await params;
 
-  if (track !== "operator" && track !== "builder") notFound();
-
-  const studio = studioForTrack(track);
+  const studio = studioForTrack(track as never);
   if (!studio) notFound();
 
   return <StudioPlayer key={studio.id} studio={studio} />;

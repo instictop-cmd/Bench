@@ -106,7 +106,7 @@ export function CourseComplete() {
             YOU SHIPPED.
           </h1>
           <p className="termfont mt-3 max-w-2xl text-[20px] leading-[1.35] text-dim">
-            {RANKS.length} ranks. {totals.lessons} lessons. {totals.bosses} trials. Two studios. You can
+            {RANKS.length} ranks. {totals.lessons} lessons. {totals.bosses} trials. {totals.studios} studios. You can
             command a model, check a claim, build a flow, give it tools, measure
             it, and ship it without panicking.
           </p>
@@ -151,7 +151,7 @@ export function CourseComplete() {
               </p>
               <p className="termfont mt-1 text-[24px] text-ink">
                 {coreArtifacts} /{" "}
-                {totals.lessons + totals.bosses + totals.studios}
+                {totals.lessons + totals.bosses + totals.studios + totals.currLessons}
               </p>
             </div>
           </div>
@@ -226,7 +226,7 @@ export function CourseComplete() {
         <footer className="flex flex-col gap-2 border-t-2 border-edge/60 pt-3">
           <div className="flex items-center justify-between gap-4">
             <span className="termfont text-[14px] text-edge2">
-              all {totals.lessons + totals.bosses + totals.studios} core artifacts logged ·{" "}
+              all {totals.lessons + totals.bosses + totals.studios + totals.currLessons} core artifacts logged ·{" "}
               {appliedDone} / {totals.applied} field kits
             </span>
             <Link

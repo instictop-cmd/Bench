@@ -24,10 +24,21 @@ export type StudioProgress = {
 export const STUDIO_PROGRESS_KEY = "bench.studio.v1";
 export const STUDIO_PROGRESS_EVENT = "bench:studio-progress";
 
-const TRACKS: StudioTrack[] = ["operator", "builder"];
+const TRACKS: StudioTrack[] = [
+  "operator",
+  "builder",
+  "rag",
+  "research",
+  "docs",
+  "agents",
+];
 const STUDIO_IDS: Record<StudioTrack, string> = {
   operator: "studio-operator",
   builder: "studio-builder",
+  rag: "studio-rag",
+  research: "studio-research",
+  docs: "studio-docs",
+  agents: "studio-agents",
 };
 const MAX_TEXT = 4_000;
 const MAX_ITEMS = 40;
@@ -135,7 +146,7 @@ export function validateStudioProgress(value: unknown): StudioProgress | null {
   }
 
   for (const key of Object.keys(value.summaries)) {
-    if (key !== "operator" && key !== "builder") return null;
+    if (!(TRACKS as string[]).includes(key)) return null;
   }
 
   return { version: 1, summaries };

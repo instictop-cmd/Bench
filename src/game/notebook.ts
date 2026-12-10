@@ -9,6 +9,7 @@ import { PILOT_LESSONS } from "./pilot";
 import { QUESTS } from "./quests";
 import { REQUEST_LESSONS } from "./request";
 import { STUDIOS } from "./studio";
+import { ALL_CURR_LESSONS, moduleById } from "./curriculum";
 import { TOOL_LESSONS } from "./tool";
 import { RANKS, rankById, type RankId } from "./types";
 
@@ -407,12 +408,51 @@ function buildEntry(seed: ArtifactSeed): NotebookEntry {
   };
 }
 
+const CURR_MODULE_RANK: Record<string, RankId> = {
+  m01: "pilot",
+  m02: "operator",
+  m03: "operator",
+  m04: "tinkerer",
+  m05: "analyst",
+  m06: "tinkerer",
+  m07: "caller",
+  m08: "analyst",
+  m09: "integrator",
+  m10: "connector",
+  m11: "pilot",
+  m12: "tinkerer",
+  m13: "pilot",
+  m14: "pilot",
+  m15: "engineer",
+  m16: "engineer",
+  m17: "architect",
+  m18: "engineer",
+  m19: "architect",
+};
+
+function currSeeds(): ArtifactSeed[] {
+  return ALL_CURR_LESSONS.map((lesson) => {
+    const mod = moduleById(lesson.moduleId);
+    const rank = CURR_MODULE_RANK[lesson.moduleId] ?? "operator";
+    return {
+      source: "lesson" as const,
+      sourceId: lesson.id,
+      rank,
+      zone: mod?.zone ?? "The Library",
+      title: lesson.title,
+      href: `/learn/${lesson.id}`,
+      artifact: lesson.artifact,
+    };
+  });
+}
+
 function buildCatalog(): NotebookEntry[] {
   const seeds = [
     ...lessonSeeds(),
     ...bossSeeds(),
     ...studioSeeds(),
     ...appliedSeeds(),
+    ...currSeeds(),
   ];
   const seen = new Set<string>();
   const catalog: NotebookEntry[] = [];

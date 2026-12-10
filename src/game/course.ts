@@ -8,6 +8,7 @@ import { PILOT_LESSONS } from "./pilot";
 import { QUESTS } from "./quests";
 import { REQUEST_LESSONS } from "./request";
 import { STUDIOS, type Studio, type StudioTrack } from "./studio";
+import { ALL_CURR_LESSONS } from "./curriculum";
 import { TOOL_LESSONS } from "./tool";
 import { RANKS, type CourseKind, type RankId } from "./types";
 
@@ -189,8 +190,8 @@ export function studioUnlocked(
   track: StudioTrack,
   completed: string[],
 ): boolean {
-  if (track === "operator") return rankComplete("caller", completed);
-  return rankComplete("pilot", completed);
+  if (track === "builder") return rankComplete("pilot", completed);
+  return rankComplete("caller", completed);
 }
 
 export function studioComplete(
@@ -248,6 +249,10 @@ export function completedArtifacts(completed: string[]) {
     completed.includes(item.id),
   ).map((item) => item.artifact);
 
+  const currArtifacts = ALL_CURR_LESSONS.filter((lesson) =>
+    completed.includes(lesson.id),
+  ).map((lesson) => lesson.artifact);
+
   const bossArtifacts = BOSSES.filter((boss) =>
     completed.includes(boss.id),
   ).map((boss) => boss.artifact);
@@ -256,6 +261,7 @@ export function completedArtifacts(completed: string[]) {
     ...itemArtifacts,
     ...studioArtifacts,
     ...appliedArtifacts,
+    ...currArtifacts,
     ...bossArtifacts,
   ];
 }
@@ -274,6 +280,7 @@ export function courseTotals() {
     bosses: BOSSES.length,
     studios: STUDIOS.length,
     applied: APPLIED_TASKS.length,
+    currLessons: ALL_CURR_LESSONS.length,
   };
 }
 

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { APPLIED_TASKS } from "@/game/applied";
 import { BOSSES } from "@/game/bosses";
+import { ALL_CURR_LESSONS } from "@/game/curriculum";
 import { CONNECT_LESSONS } from "@/game/connect";
 import { DEPLOY_LESSONS } from "@/game/deploy";
 import { EVAL_LESSONS } from "@/game/eval";
@@ -30,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const applied = APPLIED_TASKS.map((task) => `/apply/${task.id}`);
   const bosses = BOSSES.map((boss) => `/boss/${boss.id}`);
+  const learned = ALL_CURR_LESSONS.map((lesson) => `/learn/${lesson.id}`);
   const studios = STUDIOS.map((studio) => studio.href);
 
   return [
@@ -44,6 +46,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...lessons.map((path) => ({
       path,
       priority: 0.7,
+      changeFrequency: "monthly" as const,
+    })),
+    ...learned.map((path) => ({
+      path,
+      priority: 0.6,
       changeFrequency: "monthly" as const,
     })),
     ...applied.map((path) => ({

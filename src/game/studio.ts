@@ -1,6 +1,12 @@
 import type { PilotSetup } from "./pilot";
 
-export type StudioTrack = "operator" | "builder";
+export type StudioTrack =
+  | "operator"
+  | "builder"
+  | "rag"
+  | "research"
+  | "docs"
+  | "agents";
 
 export type StudioChoice = {
   id: string;
@@ -453,6 +459,278 @@ const BUILDER_MISSIONS: StudioMission[] = [
   },
 ];
 
+
+function pathwayMissions(
+  briefOptions: StudioChoice[],
+  evidenceOptions: StudioChoice[],
+): StudioMission[] {
+  return [
+    {
+      id: "brief",
+      title: "Write the brief",
+      detail: "Pick the job, the user, and the success metric before any code.",
+      kind: "choice",
+      prompt: "Which brief should this pathway take?",
+      options: briefOptions,
+    },
+    {
+      id: "wire",
+      title: "Wire the notes",
+      detail: "Complete the real MCP handshake, list tools, and read the study note.",
+      kind: "connect",
+      prompt:
+        'Initialize the Bench Notes server, list its tools, then call read_notes with {path: "study.md"}.',
+      serverId: "bench-notes",
+      tool: "read_notes",
+      args: { path: "study.md" },
+    },
+    {
+      id: "evidence",
+      title: "Set the evidence gate",
+      detail: "Pick the three checks that can actually fail this system.",
+      kind: "eval",
+      prompt: "Which three checks belong in the eval?",
+      multi: true,
+      options: evidenceOptions,
+    },
+    {
+      id: "bounds",
+      title: "Approve the bounds",
+      detail: "Cap calls, gate writes, and name the rollback before launch.",
+      kind: "budget",
+      prompt: "Which operating envelope do you approve?",
+      options: [
+        {
+          id: "bounded",
+          label:
+            "Max 6 model calls per run. One human approval before publishing. Spend cap $0.40 per run. Rollback: restore the previous version.",
+          correct: true,
+          feedback:
+            "Bounded and reversible. The cap is visible, the write is gated, and rollback is a restore, not an improvisation.",
+        },
+        {
+          id: "open",
+          label:
+            "Unlimited model calls. Auto-publish on the first draft. Spend cap $2.00 per run. Rollback: delete the output.",
+          correct: false,
+          feedback:
+            "Unbounded cost with no gate. Delete is not a rollback plan.",
+        },
+        {
+          id: "tiny",
+          label:
+            "Max 2 model calls. No approval. Spend cap $0.10 per run. Rollback: rerun the failed step.",
+          correct: false,
+          feedback:
+            "Too tight to do the job and still ungated. Bounds should fit the work, not strangle it.",
+        },
+      ],
+    },
+    {
+      id: "demo",
+      title: "File the portfolio",
+      detail: "Join the brief, the live MCP read, the evidence gate, and the bounds.",
+      kind: "demo",
+      prompt:
+        "Review the build. File the portfolio only when the wire has returned study.md and the gate is set.",
+    },
+  ];
+}
+
+const extraStudios: Studio[] = [
+  {
+    track: "rag",
+    id: "studio-rag",
+    title: "Campus RAG Assistant",
+    zone: "The Launchpad",
+    goal: "Build a campus knowledge assistant that answers only from retrieved, cited chunks.",
+    xp: 180,
+    artifact: {
+      id: "rag-portfolio",
+      name: "RAG Portfolio",
+      note: "retrieval, citations and an eval gate you can explain",
+    },
+    href: "/studio/rag",
+    missions: pathwayMissions(
+      [
+        {
+          id: "rag-right",
+          label:
+            "User: a student with 400 course documents. Job: answer from retrieved chunks and cite the chunk. Success: zero unsupported claims.",
+          correct: true,
+          feedback:
+            "Right. Retrieval plus citation is the job; a confident summary is not grounded.",
+        },
+        {
+          id: "rag-summary",
+          label:
+            "Job: summarize the whole corpus once and answer from the summary. Success: the summary is short.",
+          correct: false,
+          feedback:
+            "A single summary loses provenance. Answers need the chunk they came from.",
+        },
+        {
+          id: "rag-chat",
+          label:
+            "Job: chat about the courses using the model’s memory. Success: answers sound helpful.",
+          correct: false,
+          feedback:
+            "No retrieval, no grounding. Helpful-sounding is not evidence.",
+        },
+      ],
+      [
+        { id: "cite", label: "Every answer cites the chunk it came from.", correct: true, feedback: "Grounding check." },
+        { id: "recall", label: "Retrieval returns the chunk that contains the answer.", correct: true, feedback: "Recall check." },
+        { id: "refuse", label: "The assistant refuses when no chunk supports an answer.", correct: true, feedback: "Abstention check." },
+        { id: "tone", label: "Answers sound friendly.", correct: false, feedback: "Tone measures neither retrieval nor grounding." },
+        { id: "length", label: "Answers are longer than the chunks.", correct: false, feedback: "Length hides missing evidence." },
+        { id: "self", label: "The model grades its own citations.", correct: false, feedback: "Self-grading is not verification." },
+      ],
+    ),
+  },
+  {
+    track: "research",
+    id: "studio-research",
+    title: "Research Paper Assistant",
+    zone: "The Launchpad",
+    goal: "Build a research desk that verifies every quote against its source line.",
+    xp: 180,
+    artifact: {
+      id: "research-portfolio",
+      name: "Research Portfolio",
+      note: "verified quotes, a reproducible runbook, no invented citations",
+    },
+    href: "/studio/research",
+    missions: pathwayMissions(
+      [
+        {
+          id: "res-right",
+          label:
+            "User: a researcher with twelve papers. Job: verify every quote against its source line. Success: zero unsupported quotes.",
+          correct: true,
+          feedback: "Right. Verification against the line is the deliverable.",
+        },
+        {
+          id: "res-summary",
+          label:
+            "Job: summarize the papers persuasively. Success: the brief reads well.",
+          correct: false,
+          feedback: "Persuasive is not verified. Quotes need lines.",
+        },
+        {
+          id: "res-links",
+          label:
+            "Job: collect links and publish fast. Success: a long list.",
+          correct: false,
+          feedback: "Volume without verification propagates errors.",
+        },
+      ],
+      [
+        { id: "quote", label: "Every quote appears character-for-character with file and line.", correct: true, feedback: "Exactness check." },
+        { id: "unsupported", label: "Claims with no source are marked unresolved.", correct: true, feedback: "Honesty check." },
+        { id: "repro", label: "A fresh reader can rerun the steps to the same brief.", correct: true, feedback: "Reproducibility check." },
+        { id: "tone", label: "The brief reads professionally.", correct: false, feedback: "Tone proves nothing." },
+        { id: "count", label: "Each paragraph has a citation.", correct: false, feedback: "Citation density is not correctness." },
+        { id: "self", label: "The model marks its own quotes verified.", correct: false, feedback: "Self-verification is circular." },
+      ],
+    ),
+  },
+  {
+    track: "docs",
+    id: "studio-docs",
+    title: "Document Intelligence System",
+    zone: "The Launchpad",
+    goal: "Turn messy documents into structured, checked records with a human gate.",
+    xp: 180,
+    artifact: {
+      id: "docs-portfolio",
+      name: "Document Intelligence Portfolio",
+      note: "extraction with validation, confidence and escalation",
+    },
+    href: "/studio/docs",
+    missions: pathwayMissions(
+      [
+        {
+          id: "doc-right",
+          label:
+            "User: an ops team with scanned forms. Job: extract fields, validate against schema, escalate low confidence. Success: zero invalid records stored.",
+          correct: true,
+          feedback: "Right. Validate before storing; escalate uncertainty.",
+        },
+        {
+          id: "doc-dump",
+          label:
+            "Job: extract everything and store it all. Success: no form is ever blocked.",
+          correct: false,
+          feedback: "Never blocked means bad data flows downstream.",
+        },
+        {
+          id: "doc-ocr",
+          label:
+            "Job: run OCR and trust the text. Success: OCR completes.",
+          correct: false,
+          feedback: "OCR output still needs schema validation.",
+        },
+      ],
+      [
+        { id: "schema", label: "Every record validates against the schema before storage.", correct: true, feedback: "Shape check." },
+        { id: "conf", label: "Low-confidence fields escalate to a human.", correct: true, feedback: "Uncertainty check." },
+        { id: "audit", label: "Each record keeps its source page and extraction trace.", correct: true, feedback: "Provenance check." },
+        { id: "speed", label: "Extraction is fast.", correct: false, feedback: "Speed without validity is noise." },
+        { id: "count", label: "All pages are processed.", correct: false, feedback: "Coverage is not correctness." },
+        { id: "self", label: "The model approves its own extraction.", correct: false, feedback: "Self-approval removes the gate." },
+      ],
+    ),
+  },
+  {
+    track: "agents",
+    id: "studio-agents",
+    title: "Multi-Agent Research Workflow",
+    zone: "The Launchpad",
+    goal: "Build an orchestrator–worker research workflow with budgets, checkpoints and a sign-off gate.",
+    xp: 200,
+    artifact: {
+      id: "agents-portfolio",
+      name: "Multi-Agent Portfolio",
+      note: "orchestration with budgets, checkpoints and verified aggregation",
+    },
+    href: "/studio/agents",
+    missions: pathwayMissions(
+      [
+        {
+          id: "ag-right",
+          label:
+            "User: a small research team. Job: orchestrator delegates sub-questions, workers return cited slices, aggregator verifies. Success: every claim traces to a worker slice.",
+          correct: true,
+          feedback: "Right. Delegation with traceable aggregation.",
+        },
+        {
+          id: "ag-swarm",
+          label:
+            "Job: launch many agents with no budget and merge whatever returns. Success: lots of output.",
+          correct: false,
+          feedback: "Unbounded swarms produce cost and contradictions.",
+        },
+        {
+          id: "ag-solo",
+          label:
+            "Job: one agent does everything in one prompt. Success: one long answer.",
+          correct: false,
+          feedback: "A single context becomes the bottleneck; no parallelism or specialisation.",
+        },
+      ],
+      [
+        { id: "trace", label: "Every aggregated claim traces to a worker slice with its source.", correct: true, feedback: "Provenance check." },
+        { id: "budget", label: "Total steps and cost stay inside the approved envelope.", correct: true, feedback: "Budget check." },
+        { id: "checkpoint", label: "A failed worker can resume from checkpoint without redoing the run.", correct: true, feedback: "Recovery check." },
+        { id: "votes", label: "Agents vote on the final answer.", correct: false, feedback: "Voting is not verification." },
+        { id: "speed", label: "The workflow finishes quickly.", correct: false, feedback: "Speed does not prove aggregation quality." },
+        { id: "self", label: "The orchestrator approves its own aggregation.", correct: false, feedback: "Self-approval removes the gate." },
+      ],
+    ),
+  },
+];
+
 export const STUDIOS: Studio[] = [
   {
     track: "operator",
@@ -484,6 +762,7 @@ export const STUDIOS: Studio[] = [
     href: "/studio/builder",
     missions: BUILDER_MISSIONS,
   },
+  ...extraStudios,
 ];
 
 export const studioForTrack = (track: StudioTrack) =>

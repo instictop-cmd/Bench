@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
 import { usePwaInstall, type InstallEnvironment } from "./PwaInstallProvider";
 
 function guidance(environment: InstallEnvironment, hasPrompt: boolean) {
@@ -41,8 +42,13 @@ export function InstallApp() {
     install,
     dismiss,
   } = usePwaInstall();
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
-  if (installed || standalone || dismissed) return null;
+  if (!mounted || installed || standalone || dismissed) return null;
 
   return (
     <section className="pixel-panel pixel-panel--lit relative mt-4 overflow-hidden">

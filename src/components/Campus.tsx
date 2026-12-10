@@ -30,6 +30,11 @@ import {
   unlockReason,
 } from "@/game/course";
 import { getNextAction } from "@/lib/next-action";
+import {
+  LEVELS,
+  MODULES,
+  lessonsForModule,
+} from "@/game/curriculum";
 import { RANKS } from "@/game/types";
 
 export function Campus() {
@@ -430,6 +435,145 @@ export function Campus() {
           <section className="mt-8">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
+                <p className="kicker">the textbook</p>
+                <h2 className="pxfont mt-3 text-[13px] text-ink">
+                  THE CURRICULUM
+                </h2>
+                <p className="termfont mt-1 max-w-2xl text-[17px] text-dim">
+                  Seven levels, twenty modules. Your ranks above are the spine;
+                  new visual and code lessons slot into the same rooms.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-col gap-5">
+              {LEVELS.map((level) => {
+                const levelModules = MODULES.filter(
+                  (mod) => mod.levelId === level.id,
+                );
+                return (
+                  <div key={level.id}>
+                    <div className="flex items-end justify-between gap-3">
+                      <div>
+                        <p className="kicker">
+                          level {level.order} · {level.id}
+                        </p>
+                        <h3 className="pxfont mt-2 text-[12px] leading-[1.6] text-ink">
+                          {level.title.toUpperCase()}
+                        </h3>
+                        <p className="termfont mt-1 text-[15px] text-dim">
+                          {level.promise}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-2 flex flex-col gap-2">
+                      {levelModules.map((mod) => {
+                        const fresh = lessonsForModule(mod.id);
+                        const total =
+                          mod.existingIds.length + fresh.length + (mod.bossId ? 1 : 0);
+                        const doneExisting = mod.existingIds.filter((id) =>
+                          progress.completed.includes(id),
+                        ).length;
+                        const doneFresh = fresh.filter((lesson) =>
+                          progress.completed.includes(lesson.id),
+                        ).length;
+                        const bossDone = mod.bossId
+                          ? progress.completed.includes(mod.bossId)
+                          : false;
+                        const done =
+                          doneExisting + doneFresh + (bossDone ? 1 : 0);
+                        const nextFresh = fresh.find(
+                          (lesson) => !progress.completed.includes(lesson.id),
+                        );
+                        const existingHref = (id: string) =>
+                          allCourseItems().find((item) => item.id === id)?.href;
+                        return (
+                          <div
+                            key={mod.id}
+                            className="border-2 border-edge bg-black/20 px-3 py-3"
+                          >
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <p className="termfont text-[16px] text-ink">
+                                  <span className="text-edge2">{mod.id.toUpperCase()}</span>{" "}
+                                  {mod.title}
+                                </p>
+                                <p className="termfont mt-1 text-[14px] text-dim">
+                                  {mod.blurb}
+                                </p>
+                              </div>
+                              <span className="termfont shrink-0 text-[14px] text-dim">
+                                {done} / {total}
+                              </span>
+                            </div>
+                            {mod.existingIds.length > 0 ? (
+                              <div className="mt-2 flex flex-wrap gap-1.5">
+                                {mod.existingIds.map((id) => {
+                                  const href = existingHref(id);
+                                  const isDone = progress.completed.includes(id);
+                                  const cls = `termfont border px-2 py-1 text-[12px] ${
+                                    isDone
+                                      ? "border-accent text-accent"
+                                      : "border-edge text-dim hover:border-edge2"
+                                  }`;
+                                  return href ? (
+                                    <Link key={id} href={href} className={cls}>
+                                      {isDone ? "✓ " : ""}
+                                      {id}
+                                    </Link>
+                                  ) : null;
+                                })}
+                                {mod.bossId ? (
+                                  <Link
+                                    href={`/boss/${mod.bossId}`}
+                                    className={`termfont border px-2 py-1 text-[12px] ${
+                                      bossDone
+                                        ? "border-accent text-accent"
+                                        : "border-edge2 text-amber"
+                                    }`}
+                                  >
+                                    {bossDone ? "✓ " : ""}
+                                    {mod.bossId}
+                                  </Link>
+                                ) : null}
+                              </div>
+                            ) : null}
+                            {fresh.length > 0 ? (
+                              <div className="mt-2 flex flex-wrap gap-1.5">
+                                {fresh.map((lesson) => {
+                                  const isDone = progress.completed.includes(lesson.id);
+                                  return (
+                                    <Link
+                                      key={lesson.id}
+                                      href={`/learn/${lesson.id}`}
+                                      className={`termfont border px-2 py-1 text-[12px] ${
+                                        isDone
+                                          ? "border-accent text-accent"
+                                          : nextFresh?.id === lesson.id
+                                            ? "border-edge2 text-amber"
+                                            : "border-edge text-dim hover:border-edge2"
+                                      }`}
+                                    >
+                                      {isDone ? "✓ " : ""}
+                                      {lesson.title}
+                                    </Link>
+                                  );
+                                })}
+                              </div>
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="mt-8">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
                 <p className="kicker">the launchpad</p>
                 <h2 className="pxfont mt-3 text-[13px] text-ink">
                   THE STUDIO
@@ -451,9 +595,9 @@ export function Campus() {
                 );
                 const done = studioComplete(item.track, progress.completed);
                 const reason =
-                  item.track === "operator"
-                    ? "finish The Exchange to unlock"
-                    : "finish The Cockpit to unlock";
+                  item.track === "builder"
+                    ? "finish The Cockpit to unlock"
+                    : "finish The Exchange to unlock";
 
                 return (
                   <div
