@@ -81,6 +81,7 @@ This is the global backstop behind the app-level session, IP and daily limits. 1
 ## Production verification (6 Dec 2026)
 
 - **Full course run on the production URL: 45/45 lessons, 9/9 bosses, 2/2 studios, 9/9 field kits, 2115 XP, 65 artifacts, all nine ranks `rank complete`**
+- **Curriculum spine:** 104 new visual/code lessons across Levels 0–6 (M01–M19), 4 additional capstone pathways (RAG, Research, Documents, Multi-agent), 173 notebook artifacts and a 4,705 XP ceiling. VisualLab stepper+slider completion and CodeLab JS execution verified on production; `/learn/*`, `/studio/rag`, `/studio/agents` return 200
 - **Core ranks:** 10/10 quests, 2/2 bosses, 185 XP, 12 artifacts
 - **Workshop:** `fl-01` through `fl-05` and The Runaway completed; 15/15 lessons after this rank
 - **Server Room:** `tl-01` through `tl-05` and The Overreach completed; narrow-scope guard rejected `files.readwrite` for a write-only task, and an incomplete schema was rejected with a field error

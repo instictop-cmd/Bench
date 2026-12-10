@@ -35,7 +35,7 @@ It's built for people who don't write code: BBA, MBA, BCom, design, and anyone w
 - **The prologue** — four beats, first win in under a minute: wake Pip, run your first command, ask something real, catch a confident lie
 - **Operator rank** — five quests on instruction: constraints, deliverables, roles, voice, and revision. Ends with **The Confident Liar** boss
 - **Analyst rank** — five quests on evidence: quoting a card, scope, recency, exact wording, and unsupported claims. Ends with **The Vague Machine** boss
-- **Campus map** — nine ranks in one course, with a sticky next action, collapsible completed ranks, per-rank progress, boss trials, two studio capstones, nine field kits and a notebook of 65 artifacts
+- **Campus map** — nine ranks in one course, with a sticky next action, collapsible completed ranks, per-rank progress, boss trials, six studio capstones, nine field kits, a 149-lesson curriculum across seven levels and a notebook of 173 artifacts
 - **The Workshop** — the Tinkerer rank: five `flow` lessons (chain steps, carry a variable, add a trigger, fail gracefully, build a daily routine with a step budget), ending in **The Runaway** boss. No code, real outputs, a run log and deterministic flow checks
 - **The Server Room** — the Integrator rank: five `tool` lessons (pick a tool, fill a schema, read a partial result, grant the least scope, inspect a model-proposed call), ending in **The Overreach** boss. Mock tools execute deterministically; no external side effects
 - **The Observatory** — the Engineer rank: five `eval` lessons (write a case, run a suite, triage a failure, catch a regression, set the gate), ending in **The Gauntlet** boss. Deterministic checks; the model is the candidate, never the judge
@@ -48,7 +48,8 @@ It's built for people who don't write code: BBA, MBA, BCom, design, and anyone w
 - **Evidence-first bosses** — every trial shows the manifest, log, response or terminal state before the question. The three Builder bosses run the move through `McpRuntime`, `HttpRuntime` or `ShellRuntime`; all nine use two-step action sequences
 - **Applied field kits** — one optional practical mission per rank, 9 in total, each with three checked decisions and a unique artifact
 - **Notebook, drill and portfolio** — every artifact opens as a rule, worked example and drill prompt; the daily drill gives three review cards with no XP; filed studios export a Markdown/JSON portfolio
-- **Course complete** — all 9 ranks, 45 lessons, 9 trials, 2 studios and 9 field kits, with a 65-artifact notebook
+- **The curriculum** — seven levels and twenty modules (149 lessons): computing foundations, LLM internals, prompt/context engineering, APIs, RAG, tool calling, MCP, agents, memory, SWE, multimodal, training, infrastructure, eval/security and product engineering. Visual and code labs render inside the same pixel panels; every technical lesson cites primary sources with a reviewed date
+- **Course complete** — all 9 ranks, 45 lessons, 9 trials, 6 studios and 9 field kits, with a 173-artifact notebook
 - **Local progress with backup** — progress, studio summaries, drill state and settings export to a versioned JSON backup and restore with confirmation
 - **Share and signup** — a native share card and an optional email list
 - **Real AI behind the AI steps** — Agnes 3.0 Flash, streamed from a server route for `ai` commands and the model steps of a flow. Tool calls, evals, deploys, MCP lessons and the simulated shell are deterministic. Prompt scope, moderation, signed sessions, rate limits and authored fallbacks
