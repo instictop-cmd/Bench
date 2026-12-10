@@ -1,3 +1,8 @@
+import { HINTS_A } from "./hints-a";
+import { HINTS_B } from "./hints-b";
+import { HINTS_C } from "./hints-c";
+import { HINTS_D } from "./hints-d";
+
 export type HintSteps = [string, string, string];
 
 /**
@@ -276,6 +281,10 @@ export const HINT_STEPS: Record<string, HintSteps> = {
     "Before rm, confirm the path; before rebuilding, restore the backup.",
     "pwd/ls, restore from backup, unstage .env and rotate the key.",
   ],
+  ...HINTS_A,
+  ...HINTS_B,
+  ...HINTS_C,
+  ...HINTS_D,
 };
 
 export function hintsFor(id: string): HintSteps {
