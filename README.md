@@ -2,7 +2,7 @@
 
 # BENCH
 
-### A pixel lab where complete beginners learn to actually use AI.
+### A pixel lab where beginners learn AI by doing — and builders learn it by wiring it together.
 
 Wake a dormant agent in a basement. Teach it what you know. One quest at a time.
 
@@ -26,7 +26,7 @@ Bench is a game, not a course catalog.
 
 You arrive in a dark basement lab and find **Pip** — a small machine that has been waiting a long time. It can talk, but it can't tell when it's wrong. Over nine ranks you teach it to verify, use tools, run flows, connect to MCP servers, call APIs, operate a terminal, and eventually ship without you.
 
-It's built for people who don't write code: BBA, MBA, BCom, design, and anyone who wants to use AI well without a CS degree. The terminal is a guided command box, not a shell. The first command anyone types is `ai "..."` — never `ls`.
+It starts where everyone starts — no setup, no account, first win in minutes — and goes builder-first from there: prompting and verification, flows, tools, evals, deployment, MCP, APIs, a terminal, then agents, RAG and infrastructure. The terminal is a guided command box, not a raw shell. The first command anyone types is `ai "..."` — never `ls`.
 
 **The design rule:** every rank unlocks a new *verb*, not just more lessons.
 
@@ -43,7 +43,7 @@ It's built for people who don't write code: BBA, MBA, BCom, design, and anyone w
 - **The Switchboard** — the Connector rank: five `connect` lessons (host/client/server, `tools/list`, `tools/call`, resources and prompts, poisoned tool descriptions), ending in **The Trojan Tool** boss. A raw JSON-RPC protocol log, mock MCP servers and least-privilege scopes
 - **The Exchange** — the Caller rank: five `request` lessons (status envelopes, missing vs null, bearer keys, 429 and backoff, webhook signatures), ending in **The Silent 429** boss. A deterministic HTTP console
 - **The Cockpit** — the Pilot rank: five `operate` lessons (paths, pipes, safe changes, exit codes and env vars, git hygiene), ending in **The Wildcard** boss. A safe simulated filesystem with a real command grammar, history and reset
-- **The Launchpad** — two studio capstones. The Operator Studio builds a no-code Study Coach against a real read-only Bench Notes MCP server; the Builder Studio builds a Research Desk with a shell, the same MCP server, an eval gate and a runbook
+- **The Launchpad** — six studio capstones. The Operator Studio builds a Study Coach and the Builder Studio builds a Research Desk, both wired to a real read-only Bench Notes MCP server; four more pathways cover a campus RAG assistant, a research-paper assistant, document intelligence, and a multi-agent research workflow
 - **Feedback that teaches** — Pip reflects idle, working, success and warning states; requests, results and stamps animate in short 120–240ms steps; every lesson has a three-level hint ladder; after the boss, field mode removes hints and prefilled examples
 - **Evidence-first bosses** — every trial shows the manifest, log, response or terminal state before the question. The three Builder bosses run the move through `McpRuntime`, `HttpRuntime` or `ShellRuntime`; all nine use two-step action sequences
 - **Applied field kits** — one optional practical mission per rank, 9 in total, each with three checked decisions and a unique artifact
@@ -99,6 +99,7 @@ The app runs without a key using a deterministic mock. To check the provider bef
 
 ```bash
 npm run ai:check
+node scripts/check-pwa.mjs   # installable-PWA smoke check
 ```
 
 ```bash
@@ -151,6 +152,8 @@ src/
     pilot/[id]/page.tsx  cockpit terminal lessons
     manifest.ts         installable web app manifest
     studio/[track]/page.tsx  operator and builder capstones
+    learn/[id]/page.tsx      curriculum visual/code lessons
+    install/page.tsx         install instructions for every platform
     apply/[id]/page.tsx  per-rank applied field kits
     notebook/page.tsx  artifact notebook and examples
     drill/page.tsx     daily review drill
@@ -169,6 +172,10 @@ src/
     EvalPlayer.tsx     candidate picker, suite runner, eval report
     DeployPlayer.tsx   version timeline, logs, deploy console
     AppliedPlayer.tsx  field kit missions, checks and evidence
+    VisualLabPlayer.tsx  stepper/slider visual lessons
+    CodeLabPlayer.tsx    JS-run / Python-trace code lessons
+    PwaInstallProvider.tsx  global install-prompt capture
+    InstallPage.tsx    platform-specific install steps
     ConnectPlayer.tsx  MCP protocol lab and JSON-RPC trace
     RequestPlayer.tsx  API console and HTTP log
     PilotPlayer.tsx    terminal, virtual filesystem, checks
@@ -179,7 +186,7 @@ src/
     Motion.tsx         Pip status, log reveal, stamp, celebration
     HintLadder.tsx     three deterministic hint levels
     LessonModeBar.tsx  guided/field mode switch
-    CourseComplete.tsx the 65-artifact payoff page
+    CourseComplete.tsx the 173-artifact payoff page
     Campus.tsx         data-driven rank map, studios and notebook
     Dialogue.tsx       typewriter + Pip's voice
     Terminal.tsx       line renderer + streaming
@@ -191,6 +198,12 @@ src/
   game/
     types.ts           nine ranks and shared lesson types
     course.ts          rank gating, studios, course registry, unlock chain
+    curriculum.ts      seven levels, twenty modules, lesson registry
+    lessons-a.ts       Levels 0–1 lessons (31)
+    lessons-b.ts       Levels 2–3 lessons (22)
+    lessons-c.ts       agent lessons (24)
+    lessons-d.ts       advanced/product lessons (27)
+    sources.ts         primary-source registry with review dates
     quests.ts          ten quests, two ranks
     flow.ts            flow lessons, operations, validation
     tool.ts            tool schemas, scopes, five lessons
@@ -201,7 +214,11 @@ src/
     pilot.ts           shell setups, checks, five lessons
     studio.ts          operator and builder capstone missions
     applied.ts         nine applied field kits
-    hints.ts           three hints for every lesson and boss
+    hints.ts           hint ladder; merged per-lesson triples
+    hints-a.ts         hints for Levels 0–1 lessons
+    hints-b.ts         hints for Levels 2–3 lessons
+    hints-c.ts         hints for agent lessons
+    hints-d.ts         hints for advanced/product lessons
     notebook.ts        artifact catalog, examples, drill links
     drills.ts          eighteen daily drill cards
     bosses.ts          nine evidence-first bosses
@@ -257,18 +274,23 @@ docs/                  README screenshots
 | **Pilot** | Cockpit | `operate` | The Wildcard |
 | **Operator Studio** | Launchpad | capstone | Study Coach |
 | **Builder Studio** | Launchpad | capstone | Research Desk |
+| **RAG Assistant** | Launchpad | capstone | Grounded campus answers |
+| **Research Assistant** | Launchpad | capstone | Verified quotes |
+| **Document Intelligence** | Launchpad | capstone | Validated extraction |
+| **Multi-Agent Research** | Launchpad | capstone | Orchestrated workflow |
 
 Next up:
 
-- Cloudflare migration — OpenNext spike on a branch, Vercel as fallback
-- Real adapters behind the existing seams: MCP tools, live evals, a sandboxed deploy, a real shell
+- Builder beta: watch first-win, hint, field-mode and drill-retention signals, then fix the top drop-offs
+- Auth and synced progress once retention is proven
+- Real adapters behind the existing seams: Pyodide Python execution, more allowlisted MCP servers, live evals, a sandboxed deploy, a real shell
 - Public portfolio sharing and a classroom/cohort view
 - A shared rate limiter (Upstash) and Sentry as soon as the keys exist
-- Auth and synced progress once retention is proven
+- Cloudflare migration — OpenNext spike on a branch, Vercel as fallback, only when traffic or cost demands it
 
 ## Status
 
-Public beta. The course is complete: nine ranks, forty-five lessons, nine trials, two studios and 56 artifacts. The `ai` and `flow` commands run through Agnes AI, with a deterministic fallback when no key is present. Tool, eval, deploy, MCP and shell lessons use deterministic runtimes; the Studio connects to a real read-only Bench Notes MCP server. XP is local and there is no auth or database yet — the goal is to prove the loop before adding accounts.
+Public beta. The course is complete: nine ranks, a 149-lesson curriculum across seven levels, nine boss trials, six studio capstones, nine field kits and 173 artifacts (4,705 XP ceiling). The `ai` and `flow` commands run through Agnes AI, with a deterministic fallback when no key is present. Tool, eval, deploy, MCP, HTTP, shell, RAG and agent lessons use deterministic runtimes; the Studio connects to a real read-only Bench Notes MCP server. Bench is an installable web app (no service worker, no offline promise). XP is local and there is no auth or database yet — the goal is to prove the loop before adding accounts.
 
 Independent student project. Not affiliated with any company or institution.
 
